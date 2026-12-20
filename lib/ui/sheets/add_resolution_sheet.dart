@@ -195,32 +195,35 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Start from a template or fill in three fields.',
+            widget.initial?.id != null
+                ? 'Change anything below, then save.'
+                : 'Start from a template or fill in three fields.',
             style: TextStyle(color: C.muted),
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: kTemplates.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final t = kTemplates[i];
-                return Pill(
-                  '${t.emoji}  ${t.title}',
-                  selected: _title.text == t.title,
-                  onTap: () => _apply(t),
-                );
-              },
+          if (widget.initial?.id == null)
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: kTemplates.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) {
+                  final t = kTemplates[i];
+                  return Pill(
+                    '${t.emoji}  ${t.title}',
+                    selected: _title.text == t.title,
+                    onTap: () => _apply(t),
+                  );
+                },
+              ),
             ),
-          ),
           const SizedBox(height: 20),
           const _Label('1 · TARGET'),
           _field(
             _title,
             'Resolution name',
-            'e.g. A/L Physics revision',
+            'e.g. Biology revision',
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 10),

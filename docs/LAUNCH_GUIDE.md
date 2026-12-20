@@ -74,7 +74,7 @@ Output: `build/app/outputs/bundle/release/app-release.aab`. Raise `version:` in 
 
 ## Step 5. Supabase  [YOU + CODE]
 
-1. supabase.com → **New project**. Name `mindshift`, a region near your users (e.g. Singapore for Sri Lanka),
+1. supabase.com → **New project**. Name `mindshift`, a region near most of your users (e.g. Singapore for Asia, Frankfurt for Europe, N. Virginia for the Americas),
    and a strong **database password** (store it, you rarely need it again).
 2. **Project Settings → API**: copy **Project URL** and the **anon / publishable key**.
    Put them in `env/supabase.json` (copy from `env/supabase.example.json`). **Never** use or copy the
@@ -119,7 +119,7 @@ Play Console → your app → **Monetize with Play → Products → Subscription
 
 1. Product ID: `mindshift_pro` (cannot change later), name "MindShift Pro".
 2. **Add a base plan** twice:
-   - ID `monthly`: billing period 1 month, auto-renewing, set a price (e.g. LKR or USD; Play converts other countries).
+   - ID `monthly`: billing period 1 month, auto-renewing, set a price (e.g. USD; Play converts it to local currencies).
    - ID `annual`: billing period 1 year, auto-renewing, price (typically ~40% below 12 × monthly).
 3. On each base plan **Add offer** → type **Free trial** → duration **7 days** → eligibility "New customer acquisition".
    This is what creates the "7-day free trial".

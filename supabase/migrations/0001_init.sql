@@ -11,10 +11,11 @@ create table public.profiles (
   display_name     text,
   focus_areas      text[]  not null default '{}',   -- onboarding choices (incl. custom)
   main_drains      text[]  not null default '{}',
-  language         text    not null default 'en' check (language in ('en','si','ta')),
+  language         text    not null default '',     -- '' = follow the phone; else a code such as en, es, hi
   theme_mode       text    not null default 'system' check (theme_mode in ('system','light','dark')),
   baseline_idx     smallint not null default 1,
-  lkr_per_gb       numeric(8,2) not null default 100,
+  currency         text not null default 'USD',
+  data_price_per_gb numeric(10,2) not null default 5,
   scroll_limit_min integer not null default 150,
   sleep_cutoff_min integer not null default 1350,   -- minutes after midnight (22:30)
   created_at       timestamptz not null default now(),
@@ -66,7 +67,7 @@ create table public.daily_summary (
   limited_min    integer,
   unlocks        integer,
   scrolls        integer,
-  lkr_saved_est  integer,
+  money_saved_est integer,
   habits_done    smallint,
   habits_due     smallint,
   updated_at     timestamptz not null default now(),

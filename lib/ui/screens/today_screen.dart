@@ -578,35 +578,37 @@ class _HabitRow extends StatelessWidget {
       onTap: () => showResolutionOptions(context, res),
       child: Row(
         children: [
+          // Small visible checkbox, but a roomy 44px tap target.
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
               HapticFeedback.mediumImpact();
               s.toggleCheckIn(res);
             },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              width: 44,
+            child: SizedBox(
+              width: 40,
               height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? C.mint : Colors.transparent,
-                border: Border.all(color: done ? C.mint : C.faint, width: 2),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: done
-                    ? Icon(
-                        Icons.check_rounded,
-                        key: ValueKey('y'),
-                        color: C.onAccent,
-                        size: 26,
-                      )
-                    : const SizedBox(key: ValueKey('n')),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: done ? C.mint : Colors.transparent,
+                    border: Border.all(
+                      color: done ? C.mint : C.faint,
+                      width: 1.8,
+                    ),
+                  ),
+                  child: done
+                      ? Icon(Icons.check_rounded, color: C.onAccent, size: 15)
+                      : null,
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 6),
           Text(res.emoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(width: 10),
           Expanded(
@@ -698,12 +700,12 @@ class _UsageToday extends StatelessWidget {
                     ? '${s.scrollsOn(s.today)}'
                     : 'Off',
               ),
-              if (s.showLkr && s.isPro)
+              if (s.showMoney && s.isPro)
                 _Stat(
                   icon: Icons.payments_rounded,
                   color: C.violet,
                   label: 'Data used',
-                  value: 'Rs ${s.lkrOn(s.today).round()}',
+                  value: s.currency.fmt(s.moneyOn(s.today)),
                   sub: '${s.dataMbOn(s.today).round()} MB est.',
                 )
               else

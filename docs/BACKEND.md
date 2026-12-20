@@ -25,11 +25,11 @@ Schema: `supabase/migrations/0001_init.sql`, with row-level security on every ta
 
 | Table | Contents | Why |
 |---|---|---|
-| `profiles` | display name, focus areas, main drains, language, theme, baseline, data price (Rs/GB), daily limit, bedtime | restore settings on a new phone |
+| `profiles` | display name, focus areas, main drains, language, theme, baseline, currency, data price per GB, daily limit, bedtime | restore settings on a new phone |
 | `resolutions` | title, icon, target, minutes, cadence, 30/90 days, distractor app ids, start date, archived | backup and multi-device |
 | `check_ins` | resolution, day | streaks and milestones |
 | `focus_sessions` | resolution, day, minutes | focus history |
-| `daily_summary` | per **day totals** only: brain score, total/limited minutes, unlocks, scrolls, Rs saved, habits done/due | history on a new phone, circle progress |
+| `daily_summary` | per **day totals** only: brain score, total/limited minutes, unlocks, scrolls, money saved, habits done/due | history on a new phone, circle progress |
 | `subscriptions` | plan (free/pro), status, product, trial end, period end | plan state; written **only** by the RevenueCat webhook |
 | `circles`, `circle_members`, `circle_progress` | group name, invite code, members, and shared completion %, streak, brain state | Accountability Circles (Pro) |
 

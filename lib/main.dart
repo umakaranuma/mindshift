@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/languages.dart';
 import 'core/theme.dart';
 import 'data/db.dart';
 import 'services/native_bridge.dart';
@@ -73,6 +75,7 @@ class _MindShiftAppState extends State<MindShiftApp>
   Widget build(BuildContext context) {
     final onboarded = context.select<AppState, bool>((s) => s.onboarded);
     final mode = context.select<AppState, AppThemeMode>((s) => s.themeMode);
+    final locale = context.select<AppState, Locale?>((s) => s.locale);
     ThemeController.apply(mode);
     final dark = C.dark;
     if (_lastDark != null && _lastDark != dark) {
@@ -86,6 +89,12 @@ class _MindShiftAppState extends State<MindShiftApp>
     return MaterialApp(
       title: 'MindShift',
       debugShowCheckedModeBanner: false,
+      locale: locale,
+      supportedLocales: [
+        for (final l in kLanguages)
+          if (l.locale != null) l.locale!,
+      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: buildTheme(),
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(

@@ -38,7 +38,7 @@ class Brand {
   final Color color;
   final AppCategory category;
 
-  /// Rough mobile-data burn per minute of use (used for the LKR/data estimate).
+  /// Rough mobile-data burn per minute of use (used for the money/data estimate).
   final double mbPerMin;
 
   /// True if the app has a swipe-feed (Reels / Shorts / For You) we can count scrolls for.

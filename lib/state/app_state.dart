@@ -7,6 +7,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/brand.dart';
+import '../core/currency.dart';
+import '../core/languages.dart';
 import '../core/plans.dart';
 import '../core/theme.dart';
 import '../data/db.dart';
@@ -144,15 +146,28 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   // ------------------------------------------------------------ settings
   bool get onboarded => prefs.getBool('onboarded') ?? false;
-  String get focusArea => prefs.getString('focus_area') ?? 'Exam/Study';
+  String get focusArea => prefs.getString('focus_area') ?? 'Study';
   String get mainDrain => prefs.getString('drain') ?? 'TikTok/Reels';
   int get baselineIdx => prefs.getInt('baseline_idx') ?? 1;
   int get baselineMin => kBaselineMinutes[baselineIdx];
-  String get language => prefs.getString('lang') ?? 'English';
-  double get lkrPerGb => prefs.getDouble('lkr_gb') ?? 100;
+
+  /// BCP-47 language code; '' follows the phone.
+  String get languageCode => prefs.getString('lang_code') ?? '';
+  Locale? get locale => languageByCode(languageCode).locale;
+  Currency get currency => prefs.getString('currency') != null
+      ? currencyByCode(prefs.getString('currency'))
+      : guessCurrency();
+
+  /// Price of 1 GB of mobile data, in [currency].
+  double get dataPrice {
+    final c = currency;
+    final v = prefs.getDouble('data_price') ?? c.perGbDefault;
+    return v.clamp(c.perGbMin, c.perGbMax);
+  }
+
   int get scrollBudgetMin => prefs.getInt('scroll_budget') ?? 150;
   int get sleepCutoffMin => prefs.getInt('sleep_cutoff') ?? (22 * 60 + 30);
-  bool get showLkr => prefs.getBool('show_lkr') ?? true;
+  bool get showMoney => prefs.getBool('show_money') ?? true;
   bool get compactMode => prefs.getBool('compact') ?? false;
   AppThemeMode get themeMode {
     final i = prefs.getInt('theme_mode') ?? 0;
@@ -196,8 +211,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String focusArea,
     required String drain,
     required int baselineIdx,
-    required String language,
-    required double lkrPerGb,
+    double? dataPrice,
     List<ResolutionDraft> plan = const [],
   }) async {
     for (final d in plan) {
@@ -206,20 +220,29 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await prefs.setString('focus_area', focusArea);
     await prefs.setString('drain', drain);
     await prefs.setInt('baseline_idx', baselineIdx);
-    await prefs.setString('lang', language);
-    await prefs.setDouble('lkr_gb', lkrPerGb);
+    if (dataPrice != null) await prefs.setDouble('data_price', dataPrice);
     await prefs.setBool('onboarded', true);
     notifyListeners();
   }
 
   Future<void> setScrollBudget(int m) => _set(prefs.setInt('scroll_budget', m));
   Future<void> setSleepCutoff(int m) => _set(prefs.setInt('sleep_cutoff', m));
-  Future<void> setLkrPerGb(double v) => _set(prefs.setDouble('lkr_gb', v));
-  Future<void> setShowLkr(bool v) => _set(prefs.setBool('show_lkr', v));
+  Future<void> setDataPrice(double v) => _set(prefs.setDouble('data_price', v));
+  Future<void> setShowMoney(bool v) => _set(prefs.setBool('show_money', v));
+
+  /// Switching currency also resets the price to a typical one for it.
+  Future<void> setCurrency(Currency c) async {
+    await prefs.setString('currency', c.code);
+    await prefs.setDouble('data_price', c.perGbDefault);
+    notifyListeners();
+    pushOverlay();
+  }
+
   Future<void> setThemeMode(AppThemeMode m) =>
       _set(prefs.setInt('theme_mode', m.index));
   Future<void> setCompact(bool v) => _set(prefs.setBool('compact', v));
-  Future<void> setLanguage(String v) => _set(prefs.setString('lang', v));
+  Future<void> setLanguage(String code) =>
+      _set(prefs.setString('lang_code', code));
   Future<void> setProPreview(bool v) => _set(prefs.setBool('pro_preview', v));
   Future<void> setUserName(String v) => _set(prefs.setString('user_name', v));
   Future<void> setBaselineIdx(int v) => _set(prefs.setInt('baseline_idx', v));
@@ -352,7 +375,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return mb;
   }
 
-  double lkrOn(String date) => dataMbOn(date) / 1024 * lkrPerGb;
+  double moneyOn(String date) => dataMbOn(date) / 1024 * dataPrice;
 
   // -------------------------------------------------- derived: habits
   bool isDue(Resolution r, String date) {
@@ -585,8 +608,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return (1 - avg / baselineMin).clamp(0.0, 1.0);
   }
 
-  /// Estimated LKR saved (data not burned) vs baseline since tracking began.
-  double lkrSaved() {
+  /// Estimated money saved, in [currency] (data not burned) vs baseline since tracking began.
+  double moneySaved() {
     final start = _trackStart;
     final t = midnight(DateTime.now());
     var d = start;
@@ -599,7 +622,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       }
       d = addDays(d, 1);
     }
-    return mb / 1024 * lkrPerGb;
+    return mb / 1024 * dataPrice;
   }
 
   /// "42m on Instagram = 70% of your study goal" (BRD scroll-to-goal tradeoff).

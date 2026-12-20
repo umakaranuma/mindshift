@@ -21,7 +21,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _i = 0;
 
   final List<_Area> _areas = [
-    _Area('Exam/Study', '📚', 'A/L, O/L or university', key: 'Exam/Study')
+    _Area('Study', '📚', 'Exams, classes or courses', key: 'Study')
       ..selected = true,
     _Area('Fitness', '💪', 'Move more, scroll less', key: 'Fitness'),
     _Area('Career', '💼', 'Skills and side projects', key: 'Career'),
@@ -36,8 +36,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   List<_Area> get _chosen => _areas.where((a) => a.selected).toList();
   int _baseline = 1;
-  String _lang = 'English';
-  double _rate = 100;
+  double? _rate; // null = typical price for the phone's currency
 
   static final _drainOpts = <(String, FaIconData)>[
     ('TikTok/Reels', FontAwesomeIcons.tiktok),
@@ -212,8 +211,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       focusArea: _chosen.map((a) => a.name).join(', '),
       drain: _drain.join(', '),
       baselineIdx: _baseline,
-      language: _lang,
-      lkrPerGb: _rate,
+      dataPrice: _rate,
     );
   }
 
@@ -400,8 +398,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _planBody(),
                   ),
                   _step(
-                    'Local setup',
-                    'Optional. You can change these any time.',
+                    'Make it yours',
+                    'Optional. You can change these any time in You.',
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -428,53 +426,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           },
                         ),
                         const SizedBox(height: 26),
-                        const Text(
-                          'Language',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final l in const ['English', 'සිංහල', 'தமிழ்'])
-                              Pill(
-                                l,
-                                selected: _lang == l,
-                                onTap: () => setState(() => _lang = l),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 26),
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Mobile data price',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                        Builder(
+                          builder: (ctx) {
+                            final st = ctx.watch<AppState>();
+                            final cur = st.currency;
+                            final rate = (_rate ?? st.dataPrice).clamp(
+                              cur.perGbMin,
+                              cur.perGbMax,
+                            );
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Mobile data price',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${cur.fmt(rate)} / GB',
+                                      style: num(16, color: C.amber),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ),
-                            Text(
-                              'Rs ${_rate.round()} / GB',
-                              style: num(16, color: C.amber),
-                            ),
-                          ],
-                        ),
-                        Slider(
-                          value: _rate,
-                          min: 20,
-                          max: 600,
-                          divisions: 29,
-                          activeColor: C.amber,
-                          onChanged: (v) => setState(() => _rate = v),
+                                Slider(
+                                  value: rate.toDouble(),
+                                  min: cur.perGbMin,
+                                  max: cur.perGbMax,
+                                  divisions: cur.divisions,
+                                  activeColor: C.amber,
+                                  onChanged: (v) => setState(() => _rate = v),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         Text(
-                          'Used to estimate how much mobile data your scrolling burns.',
+                          'Used to estimate what your scrolling costs. Currency follows your phone and can be changed in You.',
                           style: TextStyle(color: C.muted, fontSize: 12.5),
                         ),
                       ],

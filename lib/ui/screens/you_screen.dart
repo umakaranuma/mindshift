@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/currency.dart';
+import '../../core/languages.dart';
 import '../../core/plans.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
@@ -209,12 +211,13 @@ class YouScreen extends StatelessWidget {
                 title: 'Cost of 1 GB of mobile data',
                 hint:
                     'Used to estimate how much money your scrolling costs. Check your data plan for the price.',
-                value: s.lkrPerGb.clamp(20, 600),
-                min: 20,
-                max: 600,
-                divisions: 29,
-                label: 'Rs ${s.lkrPerGb.round()} per GB',
-                onChangeEnd: s.setLkrPerGb,
+                value: s.dataPrice,
+                min: s.currency.perGbMin,
+                max: s.currency.perGbMax,
+                divisions: s.currency.divisions,
+                label: '${s.currency.fmt(s.dataPrice)} per GB',
+                format: (v) => '${s.currency.fmt(v)} per GB',
+                onChangeEnd: s.setDataPrice,
               ),
             ],
           ),
@@ -284,9 +287,10 @@ class YouScreen extends StatelessWidget {
             children: [
               _SwitchRow(
                 title: 'Show money saved',
-                subtitle: 'Show the estimated data cost you saved, in Rs',
-                value: s.showLkr,
-                onChanged: s.setShowLkr,
+                subtitle:
+                    'Show the estimated data cost you saved, in ${s.currency.code}',
+                value: s.showMoney,
+                onChanged: s.setShowMoney,
               ),
               const Divider(height: 24),
               _SwitchRow(
@@ -383,46 +387,41 @@ class YouScreen extends StatelessWidget {
           ),
         ),
 
-        // --------------------------------------------- language & data
-        const SectionTitle('PREFERENCES'),
+        // --------------------------------------------- language & region
+        const SectionTitle('LANGUAGE & REGION'),
         BentoCard(
           child: Column(
             children: [
-              Row(
-                children: [
-                  Icon(Icons.language_rounded, color: C.sky, size: 20),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Language',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+              _PickRow(
+                icon: Icons.language_rounded,
+                color: C.sky,
+                title: 'Language',
+                value: s.languageCode.isEmpty
+                    ? 'Phone language'
+                    : languageByCode(s.languageCode).native,
+                onTap: () => _pickLanguage(context),
+              ),
+              if (s.languageCode.isNotEmpty &&
+                  !kTranslated.contains(s.languageCode))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 32),
+                  child: Text(
+                    'Dates, times and system dialogs now use this language. App text is in English for now and will switch when the translation is ready.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: C.faint,
+                      height: 1.35,
                     ),
                   ),
-                  DropdownButton<String>(
-                    value: s.language,
-                    underline: const SizedBox.shrink(),
-                    dropdownColor: C.card,
-                    borderRadius: BorderRadius.circular(14),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'English',
-                        child: Text('English'),
-                      ),
-                      DropdownMenuItem(value: 'සිංහල', child: Text('සිංහල')),
-                      DropdownMenuItem(value: 'தமிழ்', child: Text('தமிழ்')),
-                    ],
-                    onChanged: (v) => v == null ? null : s.setLanguage(v),
-                  ),
-                ],
-              ),
-              if (s.language != 'English')
-                Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text(
-                    'Sinhala and Tamil screen text is being translated; it will switch on automatically.',
-                    style: TextStyle(fontSize: 12, color: C.faint),
-                  ),
                 ),
+              const Divider(height: 28),
+              _PickRow(
+                icon: Icons.payments_rounded,
+                color: C.amber,
+                title: 'Currency',
+                value: '${s.currency.symbol.trim()} ${s.currency.code}',
+                onTap: () => _pickCurrency(context),
+              ),
             ],
           ),
         ),
@@ -861,8 +860,10 @@ class _SliderRow extends StatefulWidget {
     required this.label,
     required this.onChangeEnd,
     this.hint,
+    this.format,
   });
   final String? hint;
+  final String Function(double)? format;
   final IconData icon;
   final Color color;
   final String title;
@@ -926,9 +927,8 @@ class _SliderRowState extends State<_SliderRow> {
     );
   }
 
-  String _liveLabel(double v) => widget.title.contains('data')
-      ? 'Rs ${v.round()} per GB'
-      : fmtMinutes(v.round());
+  String _liveLabel(double v) =>
+      widget.format?.call(v) ?? fmtMinutes(v.round());
 }
 
 // ----------------------------------------------------------- widget previews
@@ -1141,5 +1141,147 @@ class _WCard extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+// ------------------------------------------------------- language / currency
+class _PickRow extends StatelessWidget {
+  const _PickRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.value,
+    required this.onTap,
+  });
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: Row(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(color: C.muted, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(width: 4),
+        Icon(Icons.chevron_right_rounded, color: C.faint),
+      ],
+    ),
+  );
+}
+
+Future<void> _pickSheet(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  required List<Widget> Function(BuildContext) rows,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  constraints: BoxConstraints(
+    maxHeight: MediaQuery.of(context).size.height * .8,
+  ),
+  builder: (ctx) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 4),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+        ),
+        if (subtitle != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+            child: Text(
+              subtitle,
+              style: TextStyle(color: C.muted, height: 1.4),
+            ),
+          ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+            children: rows(ctx),
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
+Widget _choiceRow(
+  BuildContext ctx, {
+  required String title,
+  String? sub,
+  required bool selected,
+  required VoidCallback onTap,
+}) => ListTile(
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+  subtitle: sub == null ? null : Text(sub),
+  trailing: selected ? Icon(Icons.check_circle_rounded, color: C.mint) : null,
+  onTap: () {
+    onTap();
+    Navigator.pop(ctx);
+  },
+);
+
+Future<void> _pickLanguage(BuildContext context) {
+  final s = context.read<AppState>();
+  return _pickSheet(
+    context,
+    title: 'Language',
+    subtitle:
+        'Dates, times and system dialogs follow your choice. Full app translations are coming.',
+    rows: (ctx) => [
+      for (final l in kLanguages)
+        _choiceRow(
+          ctx,
+          title: l.native,
+          sub: l.code.isEmpty
+              ? l.english
+              : (l.native == l.english ? null : l.english),
+          selected: s.languageCode == l.code,
+          onTap: () => s.setLanguage(l.code),
+        ),
+    ],
+  );
+}
+
+Future<void> _pickCurrency(BuildContext context) {
+  final s = context.read<AppState>();
+  return _pickSheet(
+    context,
+    title: 'Currency',
+    subtitle: 'Used for the data cost and money-saved estimates.',
+    rows: (ctx) => [
+      for (final c in kCurrencies)
+        _choiceRow(
+          ctx,
+          title: '${c.symbol.trim()}  ${c.code}',
+          sub: c.name,
+          selected: s.currency.code == c.code,
+          onTap: () => s.setCurrency(c),
+        ),
+    ],
   );
 }

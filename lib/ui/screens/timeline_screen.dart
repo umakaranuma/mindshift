@@ -34,7 +34,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final s = context.watch<AppState>();
     final streak = s.streak();
     final cut = s.screenTimeCut();
-    final saved = s.lkrSaved();
+    final saved = s.moneySaved();
     final list = s.resolutions
         .where((r) => _filter == 0 || r.targetDays == _filter)
         .toList();
@@ -143,19 +143,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   : '${(cut * 100).round()}',
               unit: s.avgFlaggedLast7() == null ? '' : '%',
             ),
-            (s.showLkr && s.isPro)
+            (s.showMoney && s.isPro)
                 ? _Tile(
                     icon: Icons.savings_rounded,
                     color: C.violet,
-                    label: 'Money saved (Rs)',
-                    value: saved.round().toString(),
-                    unit: 'Rs',
+                    label: 'Money saved',
+                    value: s.currency.fmt(saved),
+                    unit: '',
                   )
                 : _Tile(
                     icon: Icons.data_usage_rounded,
                     color: C.violet,
                     label: 'Data saved',
-                    value: (saved / s.lkrPerGb).toStringAsFixed(1),
+                    value: (saved / s.dataPrice).toStringAsFixed(1),
                     unit: 'GB',
                   ),
           ],

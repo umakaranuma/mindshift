@@ -53,13 +53,13 @@ class ResolutionDraft {
 /// 1-tap starters (BRD §2 – Resolution Planner).
 const kTemplates = <ResolutionTemplate>[
   ResolutionTemplate(
-    title: 'A/L Study Session',
+    title: 'Study session',
     emoji: '📚',
     target: '2 hours of focused study',
     targetMinutes: 120,
     cadence: 'daily',
     targetDays: 90,
-    focus: 'Exam/Study',
+    focus: 'Study',
   ),
   ResolutionTemplate(
     title: 'Sleep by 10:30 PM',
