@@ -10,6 +10,7 @@ import '../../state/app_state.dart';
 import '../screens/focus_screen.dart';
 import '../widgets/common.dart';
 import '../screens/plans_screen.dart';
+import '../screens/resolutions_screen.dart';
 
 Future<void> showAddResolution(BuildContext context) {
   final s = context.read<AppState>();
@@ -494,8 +495,8 @@ Future<void> showResolutionOptions(BuildContext context, Resolution r) {
               expand: true,
               icon: Icons.archive_outlined,
               onTap: () {
-                s.archiveResolution(r);
                 Navigator.pop(ctx);
+                archiveWithUndo(context, s, r);
               },
             ),
           ],

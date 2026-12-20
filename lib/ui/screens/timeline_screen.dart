@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../sheets/add_resolution_sheet.dart';
 import '../widgets/common.dart';
+import 'resolutions_screen.dart';
 
 class TimelineScreen extends StatefulWidget {
   const TimelineScreen({super.key});
@@ -54,6 +55,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     fontWeight: FontWeight.w800,
                     letterSpacing: -.8,
                   ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () => openResolutions(context),
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  margin: const EdgeInsets.only(right: 10),
+                  decoration: BoxDecoration(
+                    color: C.card2,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(Icons.checklist_rounded, color: C.muted),
                 ),
               ),
               GestureDetector(

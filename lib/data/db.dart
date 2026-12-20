@@ -111,6 +111,14 @@ class AppDb extends _$AppDb {
   Stream<List<Resolution>> watchResolutions() =>
       (select(resolutions)..where((t) => t.archived.equals(false))).watch();
 
+  Stream<List<Resolution>> watchArchivedResolutions() =>
+      (select(resolutions)..where((t) => t.archived.equals(true))).watch();
+
+  Future<void> unarchiveResolution(int id) =>
+      (update(resolutions)..where((t) => t.id.equals(id))).write(
+        const ResolutionsCompanion(archived: Value(false)),
+      );
+
   Future<int> addResolution(ResolutionsCompanion c) =>
       into(resolutions).insert(c);
 

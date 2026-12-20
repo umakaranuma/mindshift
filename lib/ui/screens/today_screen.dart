@@ -12,6 +12,7 @@ import '../../state/app_state.dart';
 import '../sheets/add_resolution_sheet.dart';
 import '../sheets/brain_sheet.dart';
 import '../widgets/common.dart';
+import 'resolutions_screen.dart';
 import 'focus_screen.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -228,7 +229,32 @@ class TodayScreen extends StatelessWidget {
           // ------------------------------------------------ habits
           SectionTitle(
             "TODAY'S HABITS",
-            trailing: _AddButton(onTap: () => showAddResolution(context)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (s.resolutions.isNotEmpty) ...[
+                  GestureDetector(
+                    onTap: () => openResolutions(context),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        'Manage',
+                        style: TextStyle(
+                          color: C.muted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                _AddButton(onTap: () => showAddResolution(context)),
+              ],
+            ),
           ),
           if (s.resolutions.isEmpty)
             _EmptyHabits(onAdd: () => showAddResolution(context))

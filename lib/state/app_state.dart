@@ -13,7 +13,6 @@ import '../data/db.dart';
 import '../data/models.dart';
 import '../data/sample_data.dart';
 import '../data/templates.dart';
-import '../dev/store_demo.dart';
 import '../services/native_bridge.dart';
 import 'app_meta.dart';
 
@@ -32,6 +31,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Map<String, DayUsage> _dbUsage = {};
   Map<String, DayUsage>? _sample;
   List<Resolution> resolutions = [];
+  List<Resolution> archivedResolutions = [];
   Map<int, Set<String>> checks = {};
   List<FocusSession> focus = [];
 
@@ -42,13 +42,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool overlayRunning = false;
   bool _pendingOverlay = false;
   Timer? _ticker;
-  StreamSubscription<dynamic>? _s1, _s2, _s3;
+  StreamSubscription<dynamic>? _s1, _s2, _s3, _s4;
 
   bool get usageSupported => native.supported;
 
   // ------------------------------------------------------------- startup
   Future<void> init() async {
-    if (kStoreDemo) await seedStoreDemo(this);
     if (prefs.getString('install_date') == null) {
       await prefs.setString('install_date', dateKey(DateTime.now()));
     }
@@ -63,6 +62,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       resolutions = r;
       notifyListeners();
       pushOverlay();
+    });
+    _s4 = db.watchArchivedResolutions().listen((r) {
+      archivedResolutions = r;
+      notifyListeners();
     });
     _s2 = db.watchCheckIns().listen((rows) {
       final m = <int, Set<String>>{};
@@ -99,6 +102,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _s1?.cancel();
     _s2?.cancel();
     _s3?.cancel();
+    _s4?.cancel();
     super.dispose();
   }
 
@@ -438,6 +442,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> archiveResolution(Resolution r) => db.archiveResolution(r.id);
+
+  /// Brings an archived resolution back. Returns false when the Free plan's
+  /// active-resolution limit is already reached.
+  Future<bool> restoreResolution(Resolution r) async {
+    if (!canAddResolution) return false;
+    await db.unarchiveResolution(r.id);
+    return true;
+  }
 
   Future<void> addFocusSession(int? resolutionId, int minutes) =>
       db.addFocus(resolutionId, today, minutes);
