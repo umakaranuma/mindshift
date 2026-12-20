@@ -401,11 +401,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 children: [
                   _Legend(
                     color: C.sky,
-                    label: _flaggedOnly ? 'Flagged apps' : 'Other apps',
+                    label: _flaggedOnly ? 'Limited apps' : 'Other apps',
                   ),
                   const SizedBox(width: 14),
                   if (_range != Range.day)
-                    _Legend(color: C.coral, label: 'Flagged scroll apps'),
+                    _Legend(color: C.coral, label: 'Limited apps'),
                 ],
               ),
             ],
@@ -458,7 +458,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             ),
             const SizedBox(width: 8),
             Pill(
-              'Flagged only',
+              'Limited apps only',
               icon: Icons.flag_rounded,
               color: C.coral,
               selected: _flaggedOnly,
@@ -983,10 +983,7 @@ class _CategoryCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             e.key.label,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: C.muted,
-                            ),
+                            style: TextStyle(fontSize: 13, color: C.muted),
                           ),
                         ),
                         Text(
@@ -1096,10 +1093,7 @@ class _CorrelationCard extends StatelessWidget {
                               meta: m,
                               child: Text(
                                 '${v.round()}%',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: C.faint,
-                                ),
+                                style: TextStyle(fontSize: 10, color: C.faint),
                               ),
                             ),
                           ),

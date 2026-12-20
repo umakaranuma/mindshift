@@ -11,10 +11,11 @@ class C {
   static Color _p(int d, int l) => Color(dark ? d : l);
 
   // surfaces
-  static Color get bg => _p(0xFF0B0D10, 0xFFF3F5F9);
+  // Light mode is pure white and flat: no tinted greys, gradients or shadows.
+  static Color get bg => _p(0xFF0B0D10, 0xFFFFFFFF);
   static Color get card => _p(0xFF151921, 0xFFFFFFFF);
-  static Color get card2 => _p(0xFF1B212C, 0xFFECEFF5);
-  static Color get border => _p(0xFF232A36, 0xFFDFE4EC);
+  static Color get card2 => _p(0xFF1B212C, 0xFFF4F6F9);
+  static Color get border => _p(0xFF232A36, 0xFFDDE2EA);
   // accents (slightly deeper in light mode for contrast on white)
   static Color get mint => _p(0xFF2EE59D, 0xFF0B9A68);
   static Color get coral => _p(0xFFFF6B6B, 0xFFE5484D);
@@ -22,9 +23,10 @@ class C {
   static Color get amber => _p(0xFFFFB84D, 0xFFC77700);
   static Color get violet => _p(0xFFA78BFA, 0xFF7C5CE0);
   // text
-  static Color get text => _p(0xFFE6ECF5, 0xFF111827);
-  static Color get muted => _p(0xFF9AA5B8, 0xFF566074);
-  static Color get faint => _p(0xFF5E6878, 0xFF98A2B3);
+  static Color get text => _p(0xFFE6ECF5, 0xFF0B1220);
+  static Color get muted => _p(0xFF9AA5B8, 0xFF4B5565);
+  static Color get faint => _p(0xFF5E6878, 0xFF9AA3B2);
+
   /// Foreground used on top of a solid accent fill (buttons, check marks).
   static Color get onAccent => _p(0xFF0B0D10, 0xFFFFFFFF);
 }
@@ -108,8 +110,10 @@ ThemeData buildTheme() {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: C.card2,
-      contentTextStyle: TextStyle(color: C.text),
+      backgroundColor: dark ? C.card2 : const Color(0xFF111827),
+      elevation: 0,
+      contentTextStyle: TextStyle(color: dark ? C.text : Colors.white),
+      actionTextColor: dark ? C.mint : const Color(0xFF5EEAB4),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),

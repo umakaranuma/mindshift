@@ -166,17 +166,14 @@ class TodayScreen extends StatelessWidget {
                               ),
                               Text(
                                 'of ${fmtMinutes(budget)}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: C.muted,
-                                ),
+                                style: TextStyle(fontSize: 11, color: C.muted),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'Social scroll',
+                          'Social media time',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
@@ -279,7 +276,7 @@ class TodayScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Habit-Anchor Focus Timer',
+                        'Focus timer',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -399,7 +396,7 @@ class _BrainCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'FOCUS VS OVERLOAD INDEX',
+                  'BRAIN SCORE',
                   style: TextStyle(
                     fontSize: 10.5,
                     letterSpacing: 1,
@@ -455,7 +452,7 @@ class _TradeoffBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: col.withValues(alpha: .09),
+        color: C.dark ? col.withValues(alpha: .09) : C.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: col.withValues(alpha: .35)),
       ),
@@ -670,7 +667,7 @@ class _UsageToday extends StatelessWidget {
               _Stat(
                 icon: Icons.swipe_vertical_rounded,
                 color: C.coral,
-                label: 'Scrolls counted',
+                label: 'Scrolls',
                 value: s.accessibilityOn || s.sampleMode
                     ? '${s.scrollsOn(s.today)}'
                     : 'Off',
@@ -679,7 +676,7 @@ class _UsageToday extends StatelessWidget {
                 _Stat(
                   icon: Icons.payments_rounded,
                   color: C.violet,
-                  label: 'Data burn',
+                  label: 'Data used',
                   value: 'Rs ${s.lkrOn(s.today).round()}',
                   sub: '${s.dataMbOn(s.today).round()} MB est.',
                 )

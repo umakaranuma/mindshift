@@ -67,7 +67,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Flagged apps',
+          'Apps I want to limit',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
@@ -84,7 +84,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
             child: Column(
               children: [
                 Text(
-                  'Time in flagged apps feeds your daily scroll limit, brain score, streaks and data-burn estimate.',
+                  'Tick the apps that waste your time. Time in these apps counts towards your daily limit, brain score, streaks and the data cost estimate. The scroll counter only watches these apps.',
                   style: TextStyle(color: C.muted, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 12),
@@ -92,10 +92,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
                   onChanged: (v) => setState(() => _q = v),
                   decoration: InputDecoration(
                     hintText: 'Search apps',
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: C.muted,
-                    ),
+                    prefixIcon: Icon(Icons.search_rounded, color: C.muted),
                     filled: true,
                     fillColor: C.card,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
@@ -168,7 +165,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: PrimaryButton(
-            'Save ${_sel.length} flagged apps',
+            'Save ${_sel.length} apps',
             onTap: () async {
               await s.setFlagged(_sel);
               if (context.mounted) Navigator.pop(context);

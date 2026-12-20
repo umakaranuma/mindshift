@@ -34,15 +34,15 @@ class YouScreen extends StatelessWidget {
         const _ProfileCard(),
 
         // --------------------------------------------- permissions
-        const SectionTitle('DEVICE ACCESS'),
+        const SectionTitle('PERMISSIONS'),
         _AccessTile(
           icon: Icons.insights_rounded,
           color: C.sky,
           title: 'Usage access',
           subtitle: s.hasUsageAccess
-              ? 'Connected · reading screen time on this phone'
+              ? 'Connected · MindShift can read your screen time'
               : (s.usageSupported
-                    ? 'Needed for real screen-time numbers'
+                    ? 'Needed so MindShift can show your real screen time'
                     : 'Available on Android phones'),
           trailing: s.hasUsageAccess
               ? _StatusChip('On', C.mint)
@@ -55,9 +55,9 @@ class YouScreen extends StatelessWidget {
         _AccessTile(
           icon: Icons.bubble_chart_rounded,
           color: C.mint,
-          title: 'Floating brain pill',
+          title: 'Floating score bubble',
           subtitle:
-              'Live score, scrolls and time over every app (Android overlay)',
+              'Shows your brain score on top of other apps so you can check it without opening MindShift',
           trailing: Switch(
             value: s.overlayRunning,
             onChanged: !s.usageSupported
@@ -66,10 +66,10 @@ class YouScreen extends StatelessWidget {
                     if (v) {
                       final ok = await _disclose(
                         context,
-                        title: 'Display over other apps',
+                        title: 'Allow the floating bubble',
                         body:
-                            'MindShift draws a small floating pill showing your brain score, scroll count and screen time on top of other apps.\n\n'
-                            'Android will now open a settings screen where you can allow “Display over other apps”. Everything shown is computed on your phone and nothing is sent anywhere.',
+                            'MindShift shows a small floating bubble with your brain score, scroll count and screen time on top of other apps.\n\n'
+                            'Android will now open a settings screen. Turn on “Display over other apps” for MindShift. Everything is worked out on your phone and nothing is sent anywhere.',
                       );
                       if (ok != true) return;
                     }
@@ -83,8 +83,8 @@ class YouScreen extends StatelessWidget {
           color: C.coral,
           title: 'Scroll counter',
           subtitle: s.accessibilityOn
-              ? 'Counting swipes in TikTok, Reels, Shorts & Facebook'
-              : 'Optional · counts swipes in short-video apps',
+              ? 'On · counting the posts and reels you scroll past in your limited apps'
+              : 'Optional · counts how many posts and reels you scroll past in your limited apps',
           trailing: s.accessibilityOn
               ? _StatusChip('On', C.mint)
               : _ActionChip(
@@ -94,12 +94,14 @@ class YouScreen extends StatelessWidget {
                       : () async {
                           final ok = await _disclose(
                             context,
-                            title: 'Accessibility permission',
+                            title: 'Turn on the scroll counter',
                             body:
-                                'To count swipes, MindShift uses an Android Accessibility Service that only listens for “scrolled” events in a short list of video apps (TikTok, Instagram, YouTube, Facebook, Snapchat, X).\n\n'
-                                '• Scroll events are processed strictly on this device and never transmitted off the phone.\n'
+                                'MindShift counts a scroll each time a new post, reel or short moves past in the apps you chose to limit. To do this it uses Android’s Accessibility setting.\n\n'
+                                '• It only watches the apps on your “Apps I want to limit” list.\n'
                                 '• It cannot read your screen, messages, passwords or anything you type.\n'
-                                '• You can switch it off any time in Accessibility settings.',
+                                '• Counts stay on this phone and are never sent anywhere.\n'
+                                '• You can switch it off any time in Accessibility settings.\n\n'
+                                'On the next screen, find “MindShift scroll counter” and turn it on.',
                           );
                           if (ok == true) s.native.openAccessibilitySettings();
                         },
@@ -107,14 +109,16 @@ class YouScreen extends StatelessWidget {
         ),
 
         // --------------------------------------------- limits
-        const SectionTitle('YOUR LIMITS'),
+        const SectionTitle('DAILY LIMITS'),
         BentoCard(
           child: Column(
             children: [
               _SliderRow(
                 icon: Icons.flag_rounded,
                 color: C.coral,
-                title: 'Daily scroll budget',
+                title: 'Social media limit',
+                hint:
+                    'How much time a day you are happy to spend in the apps you limit. Your brain score gets worse the closer you get to it.',
                 value: s.scrollBudgetMin.toDouble(),
                 min: 30,
                 max: 360,
@@ -123,47 +127,66 @@ class YouScreen extends StatelessWidget {
                 onChangeEnd: (v) => s.setScrollBudget(v.round()),
               ),
               const Divider(height: 28),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.bedtime_rounded, size: 20, color: C.violet),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Sleep cutoff',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () async {
-                      final t = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: s.sleepCutoffMin ~/ 60,
-                          minute: s.sleepCutoffMin % 60,
+                  Row(
+                    children: [
+                      Icon(Icons.bedtime_rounded, size: 20, color: C.violet),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Phone-free bedtime',
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        builder: (c, w) => Theme(
-                          data: Theme.of(c).copyWith(
-                            colorScheme: Theme.of(
-                              c,
-                            ).colorScheme.copyWith(primary: C.mint),
+                      ),
+                      GestureDetector(
+                        onTap: () async {
+                          final t = await showTimePicker(
+                            context: context,
+                            initialTime: TimeOfDay(
+                              hour: s.sleepCutoffMin ~/ 60,
+                              minute: s.sleepCutoffMin % 60,
+                            ),
+                            builder: (c, w) => Theme(
+                              data: Theme.of(c).copyWith(
+                                colorScheme: Theme.of(
+                                  c,
+                                ).colorScheme.copyWith(primary: C.mint),
+                              ),
+                              child: w!,
+                            ),
+                          );
+                          if (t != null) {
+                            s.setSleepCutoff(t.hour * 60 + t.minute);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
                           ),
-                          child: w!,
+                          decoration: BoxDecoration(
+                            color: C.card2,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _fmtTime(s.sleepCutoffMin),
+                            style: num(15, color: C.violet),
+                          ),
                         ),
-                      );
-                      if (t != null) s.setSleepCutoff(t.hour * 60 + t.minute);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
                       ),
-                      decoration: BoxDecoration(
-                        color: C.card2,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        _fmtTime(s.sleepCutoffMin),
-                        style: num(15, color: C.violet),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 32),
+                    child: Text(
+                      'Tap to change. Time spent in your limited apps after this hour counts as late-night scrolling, which hurts your brain score.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: C.muted,
+                        height: 1.35,
                       ),
                     ),
                   ),
@@ -173,12 +196,14 @@ class YouScreen extends StatelessWidget {
               _SliderRow(
                 icon: Icons.payments_rounded,
                 color: C.amber,
-                title: 'Mobile data price',
+                title: 'Cost of 1 GB of mobile data',
+                hint:
+                    'Used to estimate how much money your scrolling costs. Check your data plan for the price.',
                 value: s.lkrPerGb.clamp(20, 600),
                 min: 20,
                 max: 600,
                 divisions: 29,
-                label: 'Rs ${s.lkrPerGb.round()} / GB',
+                label: 'Rs ${s.lkrPerGb.round()} per GB',
                 onChangeEnd: s.setLkrPerGb,
               ),
             ],
@@ -198,14 +223,14 @@ class YouScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Flagged apps',
+                      'Apps I want to limit',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
                       ),
                     ),
                     Text(
-                      '${s.flagged.length} apps count towards your scroll limit',
+                      '${s.flagged.length} apps count towards your daily limit · tap to change',
                       style: TextStyle(fontSize: 12.5, color: C.muted),
                     ),
                   ],
@@ -241,22 +266,22 @@ class YouScreen extends StatelessWidget {
         ),
 
         // --------------------------------------------- widgets
-        const SectionTitle('WIDGET PREVIEWS'),
+        const SectionTitle('HOME-SCREEN WIDGETS (PREVIEW)'),
         const _WidgetPreviews(),
         const SizedBox(height: 12),
         BentoCard(
           child: Column(
             children: [
               _SwitchRow(
-                title: 'Show LKR saved',
-                subtitle: 'Estimated data cost in Today and Timeline',
+                title: 'Show money saved',
+                subtitle: 'Show the estimated data cost you saved, in Rs',
                 value: s.showLkr,
                 onChanged: s.setShowLkr,
               ),
               const Divider(height: 24),
               _SwitchRow(
-                title: 'Compact mode',
-                subtitle: 'Hide the stat grid on Today',
+                title: 'Simple Today screen',
+                subtitle: 'Hide the small stat tiles on the Today screen',
                 value: s.compactMode,
                 onChanged: s.setCompact,
               ),
@@ -265,7 +290,7 @@ class YouScreen extends StatelessWidget {
         ),
 
         // --------------------------------------------- circles / plan
-        const SectionTitle('COMMUNITY & PLAN'),
+        const SectionTitle('FRIENDS & PLAN'),
         BentoCard(
           child: Row(
             children: [
@@ -333,11 +358,7 @@ class YouScreen extends StatelessWidget {
                 s.isPro
                     ? 'All Pro features are unlocked for testing. Real subscriptions will go through RevenueCat.'
                     : '3 active resolutions, daily summary, basic Pomodoro and 7-day history. Pro adds unlimited resolutions, full widget suite, per-app limits and circles.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: C.muted,
-                  height: 1.45,
-                ),
+                style: TextStyle(fontSize: 13, color: C.muted, height: 1.45),
               ),
               const SizedBox(height: 12),
               _SwitchRow(
@@ -368,7 +389,7 @@ class YouScreen extends StatelessWidget {
                   DropdownButton<String>(
                     value: s.language,
                     underline: const SizedBox.shrink(),
-                    dropdownColor: C.card2,
+                    dropdownColor: C.card,
                     borderRadius: BorderRadius.circular(14),
                     items: const [
                       DropdownMenuItem(
@@ -399,8 +420,9 @@ class YouScreen extends StatelessWidget {
           child: Column(
             children: [
               _SwitchRow(
-                title: 'Use sample data',
-                subtitle: 'Preview analytics with 400 days of demo usage',
+                title: 'Try with demo data',
+                subtitle:
+                    'Fill the charts with example usage so you can explore',
                 value: s.sampleMode,
                 onChanged: s.setSampleMode,
               ),
@@ -417,13 +439,13 @@ class YouScreen extends StatelessWidget {
               _TapRow(
                 icon: Icons.delete_outline_rounded,
                 color: C.coral,
-                title: 'Reset everything',
+                title: 'Erase all my data',
                 subtitle: 'Delete resolutions, check-ins, history and settings',
                 onTap: () async {
                   final ok = await showDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
-                      title: const Text('Reset MindShift?'),
+                      title: const Text('Erase all data?'),
                       content: const Text(
                         'This permanently deletes everything stored on this phone. It cannot be undone.',
                       ),
@@ -546,11 +568,7 @@ class _ProfileCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Icon(
-                            Icons.edit_rounded,
-                            size: 14,
-                            color: C.faint,
-                          ),
+                          Icon(Icons.edit_rounded, size: 14, color: C.faint),
                         ],
                       ),
                       const SizedBox(height: 2),
@@ -586,11 +604,7 @@ class _ProfileCard extends StatelessWidget {
               onTap: () => showDialog(
                 context: context,
                 builder: (_) => AlertDialog(
-                  icon: Icon(
-                    Icons.cloud_sync_rounded,
-                    color: C.sky,
-                    size: 32,
-                  ),
+                  icon: Icon(Icons.cloud_sync_rounded, color: C.sky, size: 32),
                   title: const Text(
                     'Cloud sync is coming',
                     textAlign: TextAlign.center,
@@ -692,11 +706,7 @@ class _AccessTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: C.muted,
-                  height: 1.35,
-                ),
+                style: TextStyle(fontSize: 12, color: C.muted, height: 1.35),
               ),
             ],
           ),
@@ -775,10 +785,7 @@ class _SwitchRow extends StatelessWidget {
           children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: TextStyle(fontSize: 12, color: C.muted),
-            ),
+            Text(subtitle, style: TextStyle(fontSize: 12, color: C.muted)),
           ],
         ),
       ),
@@ -820,10 +827,7 @@ class _TapRow extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 12, color: C.muted),
-                ),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: C.muted)),
               ],
             ),
           ),
@@ -844,7 +848,9 @@ class _SliderRow extends StatefulWidget {
     required this.divisions,
     required this.label,
     required this.onChangeEnd,
+    this.hint,
   });
+  final String? hint;
   final IconData icon;
   final Color color;
   final String title;
@@ -881,6 +887,17 @@ class _SliderRowState extends State<_SliderRow> {
             ),
           ],
         ),
+        if (widget.hint != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 32, top: 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.hint!,
+                style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.35),
+              ),
+            ),
+          ),
         Slider(
           value: v.clamp(widget.min, widget.max),
           min: widget.min,
@@ -898,7 +915,7 @@ class _SliderRowState extends State<_SliderRow> {
   }
 
   String _liveLabel(double v) => widget.title.contains('data')
-      ? 'Rs ${v.round()} / GB'
+      ? 'Rs ${v.round()} per GB'
       : fmtMinutes(v.round());
 }
 
@@ -923,7 +940,7 @@ class _WidgetPreviews extends StatelessWidget {
           // 2x2 brain
           _WCard(
             width: 168,
-            title: 'Brain Reclaim 2×2',
+            title: 'Brain score',
             child: Column(
               children: [
                 Expanded(child: BrainAvatar(score: b.total, size: 80)),
@@ -957,7 +974,7 @@ class _WidgetPreviews extends StatelessWidget {
           // reality check
           _WCard(
             width: 168,
-            title: 'Reality Check 2×2',
+            title: 'Today at a glance',
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -982,7 +999,7 @@ class _WidgetPreviews extends StatelessWidget {
           // timeline strip
           _WCard(
             width: 290,
-            title: 'Resolution Timeline 4×2',
+            title: 'Streak',
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1030,7 +1047,7 @@ class _WidgetPreviews extends StatelessWidget {
           const SizedBox(width: 12),
           _WCard(
             width: 290,
-            title: 'Heatmap Strip 4×2',
+            title: 'Habit calendar',
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1065,11 +1082,14 @@ class _WCard extends StatelessWidget {
             width: width,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [C.card2, C.card],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: C.dark ? null : C.card,
+              gradient: C.dark
+                  ? LinearGradient(
+                      colors: [C.card2, C.card],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : null,
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: C.border),
             ),
@@ -1079,10 +1099,7 @@ class _WCard extends StatelessWidget {
         const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.only(left: 6),
-          child: Text(
-            title,
-            style: TextStyle(fontSize: 11.5, color: C.muted),
-          ),
+          child: Text(title, style: TextStyle(fontSize: 11.5, color: C.muted)),
         ),
       ],
     ),

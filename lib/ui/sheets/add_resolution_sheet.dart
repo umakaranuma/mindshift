@@ -469,6 +469,7 @@ Future<void> showResolutionOptions(BuildContext context, Resolution r) {
             const SizedBox(height: 10),
             GhostButton(
               'Edit resolution',
+              expand: true,
               icon: Icons.edit_outlined,
               onTap: () {
                 Navigator.pop(ctx);
@@ -478,6 +479,7 @@ Future<void> showResolutionOptions(BuildContext context, Resolution r) {
             const SizedBox(height: 10),
             GhostButton(
               'Archive resolution',
+              expand: true,
               icon: Icons.archive_outlined,
               onTap: () {
                 s.archiveResolution(r);

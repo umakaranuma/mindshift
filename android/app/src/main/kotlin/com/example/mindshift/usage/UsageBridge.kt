@@ -45,13 +45,14 @@ class UsageBridge(private val ctx: Context) {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
+    /** True when the user has switched the MindShift scroll counter on in Accessibility settings. */
     fun isAccessibilityEnabled(): Boolean {
-        val expected = ComponentName(ctx, com.example.mindshift.scroll.ScrollCounterService::class.java)
-            .flattenToString()
+        val me = ComponentName(ctx, com.example.mindshift.scroll.ScrollCounterService::class.java)
         val enabled = Settings.Secure.getString(
             ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: return false
-        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+        // Android stores either the short ("pkg/.Cls") or full form, so compare parsed components.
+        return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
     private fun isUserApp(pkg: String): Boolean {

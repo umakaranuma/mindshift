@@ -77,6 +77,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
     await _loadUsageFromDb();
     await refreshPermissions();
+    native.setTrackedPackages(flagged);
     if (hasUsageAccess) await syncUsage();
     if (overlayOn && canOverlay && native.supported) {
       await _startOverlayInternal();
@@ -103,6 +104,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       () async {
         await refreshPermissions();
+        native.setTrackedPackages(flagged);
         if (_pendingOverlay && canOverlay) {
           _pendingOverlay = false;
           await setOverlay(true);
@@ -210,8 +212,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     pushOverlay();
   }
 
-  Future<void> setFlagged(Set<String> pkgs) =>
-      _set(prefs.setStringList('flagged', pkgs.toList()));
+  Future<void> setFlagged(Set<String> pkgs) async {
+    await _set(prefs.setStringList('flagged', pkgs.toList()));
+    native.setTrackedPackages(pkgs);
+  }
 
   // --------------------------------------------------------------- usage
   Map<String, DayUsage> get usage {

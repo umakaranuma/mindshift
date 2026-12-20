@@ -109,6 +109,10 @@ class NativeBridge {
   Future<void> openAccessibilitySettings() =>
       _call(_usage, 'openAccessibilitySettings');
 
+  /// Tells the scroll counter which apps to watch (the user's flagged apps).
+  Future<void> setTrackedPackages(Iterable<String> pkgs) =>
+      _call(_usage, 'setTrackedPackages', {'packages': pkgs.toList()});
+
   /// {package: swipes} counted on this phone for [day] (yyyy-MM-dd).
   Future<Map<String, int>> scrollCounts(String day) async {
     final s = await _call<String>(_usage, 'scrollCounts', {'day': day});

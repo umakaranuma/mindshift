@@ -34,12 +34,19 @@ class BentoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Light mode is flat white: tints and gradients become a white card with
+    // a coloured outline.
+    final flat = !C.dark;
+    Color? edge = borderColor;
+    if (flat && edge == null && gradient is LinearGradient) {
+      edge = (gradient as LinearGradient).colors.first.withValues(alpha: .45);
+    }
     final box = Ink(
       decoration: BoxDecoration(
-        color: gradient == null ? (color ?? C.card) : null,
-        gradient: gradient,
+        color: flat ? C.card : (gradient == null ? (color ?? C.card) : null),
+        gradient: flat ? null : gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? C.border),
+        border: Border.all(color: edge ?? C.border),
       ),
       padding: padding,
       child: child,
@@ -244,13 +251,21 @@ class PrimaryButton extends StatelessWidget {
 }
 
 class GhostButton extends StatelessWidget {
-  const GhostButton(this.label, {super.key, this.onTap, this.icon});
+  const GhostButton(
+    this.label, {
+    super.key,
+    this.onTap,
+    this.icon,
+    this.expand = false,
+  });
+  final bool expand;
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 48,
+    width: expand ? double.infinity : null,
     child: OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
@@ -493,26 +508,32 @@ class _BrainPainter extends CustomPainter {
     final left = score >= 70 ? Color.lerp(C.mint, C.amber, .5)! : C.mint;
     final dim = score >= 70 ? .55 : 1.0;
 
-    // glow
+    final flat = !C.dark;
+    // glow (dark mode only)
     final glowR = size.width * (.50 + .03 * t);
-    canvas.drawCircle(
-      size.center(Offset.zero),
-      glowR,
-      Paint()
-        ..shader =
-            RadialGradient(
-              colors: [
-                Color.lerp(
-                  left,
-                  right,
-                  .5,
-                )!.withValues(alpha: .20 * dim + .05 * t),
-                Colors.transparent,
-              ],
-            ).createShader(
-              Rect.fromCircle(center: size.center(Offset.zero), radius: glowR),
-            ),
-    );
+    if (!flat) {
+      canvas.drawCircle(
+        size.center(Offset.zero),
+        glowR,
+        Paint()
+          ..shader =
+              RadialGradient(
+                colors: [
+                  Color.lerp(
+                    left,
+                    right,
+                    .5,
+                  )!.withValues(alpha: .20 * dim + .05 * t),
+                  Colors.transparent,
+                ],
+              ).createShader(
+                Rect.fromCircle(
+                  center: size.center(Offset.zero),
+                  radius: glowR,
+                ),
+              ),
+      );
+    }
 
     void half(bool isRight) {
       canvas.save();
@@ -529,14 +550,16 @@ class _BrainPainter extends CustomPainter {
           ..color = col.withValues(alpha: .18 * dim + .05 * t)
           ..style = PaintingStyle.fill,
       );
-      canvas.drawPath(
-        p,
-        Paint()
-          ..color = col.withValues(alpha: 0.35)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.6
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.4),
-      );
+      if (!flat) {
+        canvas.drawPath(
+          p,
+          Paint()
+            ..color = col.withValues(alpha: 0.35)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.6
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.4),
+        );
+      }
       canvas.drawPath(
         p,
         Paint()
@@ -606,21 +629,25 @@ class FloatingNav extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            filter: C.dark
+                ? ImageFilter.blur(sigmaX: 18, sigmaY: 18)
+                : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
             child: Container(
               height: 68,
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: C.card.withValues(alpha: .88),
+                color: C.dark ? C.card.withValues(alpha: .88) : C.card,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: C.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .5),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                boxShadow: C.dark
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: .5),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ]
+                    : null,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="scroll_service_label">MindShift scroll counter</string>
-    <string name="scroll_service_description">Counts swipes in short-video apps (TikTok, Instagram Reels, YouTube Shorts, Facebook Reels) so MindShift can show your daily scroll count. Events are processed only on this phone and are never sent anywhere. No text, messages or passwords are read.</string>
+    <string name="scroll_service_description">Counts how many posts, reels and shorts you scroll past in the apps you chose to limit, so MindShift can show your daily scroll count. Only the apps you flagged are watched. No text, messages, photos or passwords are read, and nothing leaves this phone.</string>
 </resources>

@@ -133,7 +133,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 ? _Tile(
                     icon: Icons.savings_rounded,
                     color: C.violet,
-                    label: 'Data / LKR saved',
+                    label: 'Money saved (Rs)',
                     value: saved.round().toString(),
                     unit: 'Rs',
                   )
@@ -319,10 +319,7 @@ class _Tile extends StatelessWidget {
               children: [
                 Text(value, style: num(30)),
                 const SizedBox(width: 4),
-                Text(
-                  unit,
-                  style: TextStyle(color: C.muted, fontSize: 13),
-                ),
+                Text(unit, style: TextStyle(color: C.muted, fontSize: 13)),
               ],
             ),
             const SizedBox(height: 2),
@@ -421,7 +418,7 @@ class _Step extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: m.done ? C.mint : Colors.transparent,
                     border: Border.all(color: col, width: 2),
-                    boxShadow: m.current
+                    boxShadow: (m.current && C.dark)
                         ? [
                             BoxShadow(
                               color: C.sky.withValues(alpha: .45),

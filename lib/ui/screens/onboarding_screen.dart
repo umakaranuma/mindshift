@@ -20,21 +20,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _page = PageController();
   int _i = 0;
 
-  final Set<String> _focus = {'Exam/Study'};
+  final List<_Area> _areas = [
+    _Area('Exam/Study', '📚', 'A/L, O/L or university', key: 'Exam/Study')
+      ..selected = true,
+    _Area('Fitness', '💪', 'Move more, scroll less', key: 'Fitness'),
+    _Area('Career', '💼', 'Skills and side projects', key: 'Career'),
+    _Area('Sleep', '🌙', 'Earlier nights, better mornings', key: 'Sleep'),
+    _Area('Money/Data', '💸', 'Stop wasting mobile data', key: 'Money/Data'),
+  ];
   final Set<String> _drain = {'TikTok/Reels'};
+  final List<String> _customDrains = [];
   final List<ResolutionDraft> _plan = [];
-  final Set<ResolutionDraft> _auto = {}; // untouched suggestions
+  final Map<ResolutionDraft, _Area> _auto = {}; // untouched suggestions
+  final Set<_Area> _dismissed = {};
+
+  List<_Area> get _chosen => _areas.where((a) => a.selected).toList();
   int _baseline = 1;
   String _lang = 'English';
   double _rate = 100;
-
-  static const _focusOpts = [
-    ('Exam/Study', '📚', 'A/L, O/L or university'),
-    ('Fitness', '💪', 'Move more, scroll less'),
-    ('Career', '💼', 'Skills and side projects'),
-    ('Sleep', '🌙', 'Earlier nights, better mornings'),
-    ('Money/Data', '💸', 'Stop burning mobile data'),
-  ];
 
   static final _drainOpts = <(String, FaIconData)>[
     ('TikTok/Reels', FontAwesomeIcons.tiktok),
@@ -47,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _steps = 6;
 
   bool get _canContinue => switch (_i) {
-    0 => _focus.isNotEmpty,
+    0 => _chosen.isNotEmpty,
     1 => _drain.isNotEmpty,
     _ => true,
   };
@@ -74,22 +77,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   /// Seeds the plan with one starter per chosen focus area. Suggestions the
   /// user never touched are swapped out when they change their focus areas.
   void _syncPlan() {
-    _plan.removeWhere(
-      (d) => _auto.contains(d) && !_focus.contains(_areaOf(d)),
-    );
-    _auto.removeWhere((d) => !_plan.contains(d));
-    for (final area in _focus) {
-      final t = kTemplates.where((t) => t.focus == area).firstOrNull;
-      if (t == null || _plan.length >= _limit) continue;
-      if (_plan.any((d) => d.title == t.title)) continue;
-      final d = ResolutionDraft.fromTemplate(t);
+    _plan.removeWhere((d) {
+      final a = _auto[d];
+      return a != null && (!_areas.contains(a) || !a.selected);
+    });
+    _auto.removeWhere((d, _) => !_plan.contains(d));
+    for (final a in _chosen) {
+      if (_auto.containsValue(a) || _dismissed.contains(a)) continue;
+      if (_plan.length >= _limit) break;
+      final t = a.key == null
+          ? null
+          : kTemplates.where((t) => t.focus == a.key).firstOrNull;
+      final d = t != null && a.name == a.key
+          ? ResolutionDraft.fromTemplate(t)
+          : ResolutionDraft(
+              title: a.name,
+              emoji: a.emoji,
+              target: a.note.isEmpty ? 'Make progress on ${a.name}' : a.note,
+              targetMinutes: 60,
+            );
+      if (_plan.any((x) => x.title == d.title)) continue;
       _plan.add(d);
-      _auto.add(d);
+      _auto[d] = a;
     }
   }
 
-  String _areaOf(ResolutionDraft d) =>
-      kTemplates.where((t) => t.title == d.title).firstOrNull?.focus ?? '';
+  Future<void> _editArea([_Area? a]) async {
+    final r = await showModalBottomSheet<_Area>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _AreaSheet(initial: a),
+    );
+    if (r == null || !mounted) return;
+    setState(() {
+      if (a == null) {
+        r.selected = true;
+        _areas.add(r);
+      } else {
+        a
+          ..name = r.name
+          ..emoji = r.emoji
+          ..note = r.note;
+        _auto.removeWhere((_, v) => v == a);
+        _dismissed.remove(a);
+      }
+    });
+  }
+
+  Future<void> _addDrain() async {
+    final c = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Add something that eats your time'),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'e.g. News, Netflix, Online games',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    if (name == null || name.isEmpty || !mounted) return;
+    setState(() {
+      if (!_customDrains.contains(name)) _customDrains.add(name);
+      _drain.add(name);
+    });
+  }
 
   void _limitHit() {
     ScaffoldMessenger.of(context)
@@ -141,7 +209,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final s = context.read<AppState>();
     await s.completeOnboarding(
       plan: _plan,
-      focusArea: _focus.join(', '),
+      focusArea: _chosen.map((a) => a.name).join(', '),
       drain: _drain.join(', '),
       baselineIdx: _baseline,
       language: _lang,
@@ -168,10 +236,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (_i > 0)
                     GestureDetector(
                       onTap: _back,
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        color: C.muted,
-                      ),
+                      child: Icon(Icons.arrow_back_rounded, color: C.muted),
                     )
                   else
                     const SizedBox(width: 24),
@@ -209,31 +274,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   _step(
                     'What do you want to focus on?',
-                    'Pick everything that matters — we\'ll suggest a resolution for each.',
+                    'Tick what matters to you, or add your own. Tap the pencil to rename or change any of them.',
                     Column(
                       children: [
-                        for (final o in _focusOpts)
-                          _Option(
-                            selected: _focus.contains(o.$1),
-                            multi: true,
-                            onTap: () => setState(
-                              () => _focus.contains(o.$1)
-                                  ? _focus.remove(o.$1)
-                                  : _focus.add(o.$1),
-                            ),
-                            leading: Text(
-                              o.$2,
-                              style: const TextStyle(fontSize: 26),
-                            ),
-                            title: o.$1,
-                            subtitle: o.$3,
+                        for (final a in _areas)
+                          _AreaTile(
+                            area: a,
+                            onToggle: () =>
+                                setState(() => a.selected = !a.selected),
+                            onEdit: () => _editArea(a),
+                            onRemove: _areas.length <= 1
+                                ? null
+                                : () => setState(() {
+                                    _areas.remove(a);
+                                    _dismissed.remove(a);
+                                  }),
                           ),
+                        const SizedBox(height: 4),
+                        GhostButton(
+                          'Add your own focus',
+                          expand: true,
+                          icon: Icons.add_rounded,
+                          onTap: _editArea,
+                        ),
                       ],
                     ),
                   ),
                   _step(
                     'What eats your time?',
-                    'Pick all that apply — you can change this any time.',
+                    'Tick all that apply, or add your own. You can change this any time.',
                     Column(
                       children: [
                         for (final o in _drainOpts)
@@ -253,6 +322,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             title: o.$1,
                             color: C.coral,
                           ),
+                        for (final name in _customDrains)
+                          _Option(
+                            selected: _drain.contains(name),
+                            multi: true,
+                            onTap: () => setState(
+                              () => _drain.contains(name)
+                                  ? _drain.remove(name)
+                                  : _drain.add(name),
+                            ),
+                            leading: Icon(
+                              Icons.apps_rounded,
+                              color: _drain.contains(name) ? C.coral : C.muted,
+                            ),
+                            title: name,
+                            color: C.coral,
+                          ),
+                        const SizedBox(height: 4),
+                        GhostButton(
+                          'Add your own',
+                          expand: true,
+                          icon: Icons.add_rounded,
+                          onTap: _addDrain,
+                        ),
                       ],
                     ),
                   ),
@@ -285,6 +377,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   )
                                 : GhostButton(
                                     'Auto-detect via Usage Access',
+                                    expand: true,
                                     icon: Icons.auto_awesome_rounded,
                                     onTap: s.native.openUsageSettings,
                                   );
@@ -453,12 +546,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onEdit: () => _edit(d),
             onRemove: () => setState(() {
               _plan.remove(d);
-              _auto.remove(d);
+              final a = _auto.remove(d);
+              if (a != null) _dismissed.add(a);
             }),
           ),
         const SizedBox(height: 6),
         GhostButton(
           'Add your own resolution',
+          expand: true,
           icon: Icons.add_rounded,
           onTap: _addCustom,
         ),
@@ -552,7 +647,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'That\'s about $year full days a year on a screen — time you could give to your ${_joinNice(_focus.map((e) => e.toLowerCase()).toList())} goals.',
+                'That\'s about $year full days a year on a screen — time you could give to your ${_joinNice(_chosen.map((e) => e.name.toLowerCase()).toList())} goals.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: C.muted, height: 1.45),
               ),
@@ -570,16 +665,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const SizedBox(height: 10),
         GhostButton(
           'Sign in / Register',
+          expand: true,
           icon: Icons.mail_outline_rounded,
           onTap: () async {
             await showDialog(
               context: context,
               builder: (_) => AlertDialog(
-                icon: Icon(
-                  Icons.cloud_sync_rounded,
-                  color: C.sky,
-                  size: 32,
-                ),
+                icon: Icon(Icons.cloud_sync_rounded, color: C.sky, size: 32),
                 title: const Text(
                   'Sign-in is coming',
                   textAlign: TextAlign.center,
@@ -610,7 +702,6 @@ class _Option extends StatelessWidget {
     required this.onTap,
     required this.leading,
     required this.title,
-    this.subtitle,
     this.multi = false,
     Color? color,
   }) : _color = color;
@@ -619,7 +710,6 @@ class _Option extends StatelessWidget {
   final VoidCallback onTap;
   final Widget leading;
   final String title;
-  final String? subtitle;
   final Color? _color;
   Color get color => _color ?? C.mint;
   @override
@@ -653,11 +743,6 @@ class _Option extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: TextStyle(fontSize: 12.5, color: C.muted),
-                    ),
                 ],
               ),
             ),
@@ -666,8 +751,7 @@ class _Option extends StatelessWidget {
               opacity: selected ? 1 : 0,
               child: Icon(Icons.check_circle_rounded, color: color),
             ),
-            if (multi && !selected)
-              Icon(Icons.circle_outlined, color: C.faint),
+            if (multi && !selected) Icon(Icons.circle_outlined, color: C.faint),
           ],
         ),
       ),
@@ -773,6 +857,238 @@ class _PlanCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Area {
+  _Area(this.name, this.emoji, this.note, {this.key});
+  String name;
+  String emoji;
+  String note;
+  final String? key; // original preset this came from (for templates)
+  bool selected = false;
+}
+
+class _AreaTile extends StatelessWidget {
+  const _AreaTile({
+    required this.area,
+    required this.onToggle,
+    required this.onEdit,
+    required this.onRemove,
+  });
+  final _Area area;
+  final VoidCallback onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = area.selected;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onToggle,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+          decoration: BoxDecoration(
+            color: on ? C.mint.withValues(alpha: .08) : C.card,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: on ? C.mint : C.border,
+              width: on ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 34,
+                child: Center(
+                  child: Text(area.emoji, style: const TextStyle(fontSize: 26)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      area.name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (area.note.isNotEmpty)
+                      Text(
+                        area.note,
+                        style: TextStyle(fontSize: 12.5, color: C.muted),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit',
+                visualDensity: VisualDensity.compact,
+                onPressed: onEdit,
+                icon: Icon(Icons.edit_outlined, size: 19, color: C.muted),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  tooltip: 'Remove',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onRemove,
+                  icon: Icon(Icons.close_rounded, size: 19, color: C.faint),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(right: 10, left: 2),
+                child: Icon(
+                  on ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  color: on ? C.mint : C.faint,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom sheet to create or rename a focus area.
+class _AreaSheet extends StatefulWidget {
+  const _AreaSheet({this.initial});
+  final _Area? initial;
+  @override
+  State<_AreaSheet> createState() => _AreaSheetState();
+}
+
+class _AreaSheetState extends State<_AreaSheet> {
+  late final _name = TextEditingController(text: widget.initial?.name ?? '');
+  late final _note = TextEditingController(text: widget.initial?.note ?? '');
+  late String _emoji = widget.initial?.emoji ?? '🎯';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _dec(String label, String hint) => InputDecoration(
+    labelText: label,
+    hintText: hint,
+    filled: true,
+    fillColor: C.card2,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: C.border),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: C.border),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: C.mint, width: 1.5),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final valid = _name.text.trim().isNotEmpty;
+    final editing = widget.initial != null;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+        children: [
+          Text(
+            editing ? 'Edit focus' : 'Add your own focus',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Anything you want more time and energy for.',
+            style: TextStyle(color: C.muted),
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _name,
+            autofocus: !editing,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: _dec('Name', 'e.g. Learn guitar, Start a business'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _note,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: _dec(
+              'Short description (optional)',
+              'e.g. 30 minutes a day',
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'ICON',
+            style: TextStyle(
+              fontSize: 11.5,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
+              color: C.muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final e in [
+                ...kEmojiChoices,
+                '🌱',
+                '🎨',
+                '🧠',
+                '👨‍👩‍👧',
+                '🚀',
+                '💼',
+              ])
+                GestureDetector(
+                  onTap: () => setState(() => _emoji = e),
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _emoji == e
+                          ? C.mint.withValues(alpha: .12)
+                          : C.card2,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _emoji == e ? C.mint : C.border,
+                      ),
+                    ),
+                    child: Text(e, style: const TextStyle(fontSize: 22)),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          PrimaryButton(
+            editing ? 'Save' : 'Add focus',
+            onTap: !valid
+                ? null
+                : () => Navigator.pop(
+                    context,
+                    _Area(_name.text.trim(), _emoji, _note.text.trim()),
+                  ),
+          ),
+        ],
       ),
     );
   }

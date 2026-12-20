@@ -112,7 +112,7 @@ class _DaySheet extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _Box(
-                  'Flagged',
+                  'Limited apps',
                   fmtMinutes(s.flaggedMinOn(date)),
                   C.coral,
                 ),
@@ -149,11 +149,8 @@ class _DaySheet extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${a.launches} opens${a.scrolls > 0 ? ' · ${a.scrolls} swipes' : ''}',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: C.faint,
-                          ),
+                          '${a.launches} opens${a.scrolls > 0 ? ' · ${a.scrolls} scrolls' : ''}',
+                          style: TextStyle(fontSize: 11.5, color: C.faint),
                         ),
                       ],
                     ),
@@ -374,7 +371,7 @@ class _AppSheet extends StatelessWidget {
         ),
         if (scrolls > 0) ...[
           const SizedBox(height: 10),
-          _Box('Swipes counted', '$scrolls', C.coral),
+          _Box('Scrolls counted', '$scrolls', C.coral),
         ],
         const SizedBox(height: 18),
         if (vals.length > 1)
@@ -407,12 +404,13 @@ class _AppSheet extends StatelessWidget {
         const SizedBox(height: 18),
         flagged
             ? GhostButton(
-                'Remove from flagged apps',
+                'Stop limiting this app',
+                expand: true,
                 icon: Icons.flag_outlined,
                 onTap: () => s.setFlagged({...s.flagged}..remove(pkg)),
               )
             : PrimaryButton(
-                'Flag as distraction',
+                'Limit this app',
                 icon: Icons.flag_rounded,
                 color: C.coral,
                 onTap: () => s.setFlagged({...s.flagged, pkg}),

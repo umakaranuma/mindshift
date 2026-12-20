@@ -74,6 +74,11 @@ class MainActivity : FlutterActivity() {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     result.success(null)
                 }
+                "setTrackedPackages" -> {
+                    val pkgs = call.argument<List<String>>("packages") ?: emptyList()
+                    ScrollCounterService.saveTracked(applicationContext, pkgs)
+                    result.success(null)
+                }
                 "scrollCounts" -> {
                     val day = call.argument<String>("day") ?: ScrollCounterService.today()
                     result.success(ScrollCounterService.read(applicationContext, day))
