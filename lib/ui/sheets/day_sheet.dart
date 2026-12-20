@@ -52,7 +52,7 @@ class _DaySheet extends StatelessWidget {
                 children: [
                   Text(
                     DateFormat('EEEE').format(d),
-                    style: const TextStyle(fontSize: 13, color: C.muted),
+                    style: TextStyle(fontSize: 13, color: C.muted),
                   ),
                   Text(
                     DateFormat('d MMMM yyyy').format(d),
@@ -88,7 +88,7 @@ class _DaySheet extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         if (u == null)
-          const BentoCard(
+          BentoCard(
             child: Padding(
               padding: EdgeInsets.all(8),
               child: Text(
@@ -150,7 +150,7 @@ class _DaySheet extends StatelessWidget {
                         ),
                         Text(
                           '${a.launches} opens${a.scrolls > 0 ? ' · ${a.scrolls} swipes' : ''}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             color: C.faint,
                           ),
@@ -159,7 +159,7 @@ class _DaySheet extends StatelessWidget {
                     ),
                   ),
                   if (s.flagged.contains(a.pkg))
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(right: 8),
                       child: Icon(Icons.flag_rounded, size: 15, color: C.coral),
                     ),
@@ -170,7 +170,7 @@ class _DaySheet extends StatelessWidget {
         ],
         const SectionTitle('HABITS', padding: EdgeInsets.fromLTRB(4, 18, 4, 8)),
         if (comp == null)
-          const Text(
+          Text(
             'No resolutions were due this day.',
             style: TextStyle(color: C.muted),
           )
@@ -219,7 +219,7 @@ class _Box extends StatelessWidget {
           child: Text(value, style: num(20, color: color)),
         ),
         const SizedBox(height: 3),
-        Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+        Text(label, style: TextStyle(fontSize: 11.5, color: C.muted)),
       ],
     ),
   );
@@ -257,7 +257,7 @@ class _Hourly extends StatelessWidget {
                   v.toInt() % 6 == 0
                       ? '${v == 0 ? 12 : (v > 12 ? v.toInt() - 12 : v.toInt())}${v < 12 ? 'a' : 'p'}'
                       : '',
-                  style: const TextStyle(fontSize: 10, color: C.faint),
+                  style: TextStyle(fontSize: 10, color: C.faint),
                 ),
               ),
             ),
@@ -345,7 +345,7 @@ class _AppSheet extends StatelessWidget {
                   ),
                   Text(
                     categoryOf(pkg).label,
-                    style: const TextStyle(color: C.muted, fontSize: 13),
+                    style: TextStyle(color: C.muted, fontSize: 13),
                   ),
                 ],
               ),

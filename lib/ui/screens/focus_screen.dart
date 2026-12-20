@@ -197,7 +197,7 @@ class _FocusScreenState extends State<FocusScreen> {
               padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
             ),
             if (st.resolutions.isEmpty)
-              const BentoCard(
+              BentoCard(
                 child: Text(
                   'Create a resolution to anchor your focus blocks to it.',
                   style: TextStyle(color: C.muted),
@@ -260,7 +260,7 @@ class _FocusScreenState extends State<FocusScreen> {
                 child: Text(
                   '$_sessionsThisVisit block${_sessionsThisVisit > 1 ? 's' : ''} finished this visit. Nice.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: C.muted),
+                  style: TextStyle(color: C.muted),
                 ),
               ),
           ],
@@ -284,7 +284,7 @@ class _MiniStat extends StatelessWidget {
     children: [
       Text(value, style: num(24, color: color)),
       const SizedBox(height: 4),
-      Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+      Text(label, style: TextStyle(fontSize: 11.5, color: C.muted)),
     ],
   );
 }

@@ -18,11 +18,51 @@ Future<void> showAddResolution(BuildContext context) {
       builder: (_) => const _ProLockSheet(),
     );
   }
-  return showModalBottomSheet(
+  return showResolutionEditor(context).then((d) async {
+    if (d != null) await s.saveDraft(d);
+  });
+}
+
+/// Edit a saved resolution (title, goal, cadence, distractor apps...).
+Future<void> showEditResolution(BuildContext context, Resolution r) {
+  final s = context.read<AppState>();
+  final draft = ResolutionDraft(
+    id: r.id,
+    title: r.title,
+    emoji: r.emoji,
+    target: r.target,
+    targetMinutes: r.targetMinutes,
+    cadence: r.cadence,
+    targetDays: r.targetDays,
+    distractors: r.distractors.split(',').where((e) => e.isNotEmpty).toList(),
+  );
+  return showResolutionEditor(
+    context,
+    initial: draft,
+    heading: 'Edit resolution',
+    submitLabel: 'Save changes',
+  ).then((d) async {
+    if (d != null) await s.saveDraft(d);
+  });
+}
+
+/// Opens the resolution form and returns the filled-in draft (or null when
+/// dismissed). Used by Today/Timeline, edit, and the onboarding plan builder.
+Future<ResolutionDraft?> showResolutionEditor(
+  BuildContext context, {
+  ResolutionDraft? initial,
+  String heading = 'New resolution',
+  String? submitLabel,
+}) {
+  return showModalBottomSheet<ResolutionDraft>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _AddResolutionSheet(),
+    builder: (_) => _AddResolutionSheet(
+      initial: initial,
+      heading: heading,
+      submitLabel: submitLabel,
+    ),
   );
 }
 
@@ -43,7 +83,7 @@ class _ProLockSheet extends StatelessWidget {
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Go Pro for unlimited resolutions, custom milestones, the full widget suite and per-app limits. Subscriptions arrive with the RevenueCat integration.',
             textAlign: TextAlign.center,
             style: TextStyle(color: C.muted, height: 1.45),
@@ -60,7 +100,7 @@ class _ProLockSheet extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Maybe later', style: TextStyle(color: C.muted)),
+            child: Text('Maybe later', style: TextStyle(color: C.muted)),
           ),
         ],
       ),
@@ -69,7 +109,14 @@ class _ProLockSheet extends StatelessWidget {
 }
 
 class _AddResolutionSheet extends StatefulWidget {
-  const _AddResolutionSheet();
+  const _AddResolutionSheet({
+    this.initial,
+    required this.heading,
+    this.submitLabel,
+  });
+  final ResolutionDraft? initial;
+  final String heading;
+  final String? submitLabel;
   @override
   State<_AddResolutionSheet> createState() => _AddResolutionSheetState();
 }
@@ -86,8 +133,19 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
   @override
   void initState() {
     super.initState();
-    final s = context.read<AppState>();
-    _distract.addAll(s.flagged.where(kSocialShowcase.contains).take(3));
+    final i = widget.initial;
+    if (i != null) {
+      _title.text = i.title;
+      _target.text = i.target;
+      _emoji = i.emoji;
+      _cadence = i.cadence;
+      _days = i.targetDays;
+      _mins = i.targetMinutes.toDouble().clamp(10, 240);
+      _distract.addAll(i.distractors);
+    } else {
+      final s = context.read<AppState>();
+      _distract.addAll(s.flagged.where(kSocialShowcase.contains).take(3));
+    }
   }
 
   @override
@@ -110,7 +168,6 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.read<AppState>();
     final valid = _title.text.trim().isNotEmpty;
     final inset = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
@@ -119,12 +176,12 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
         children: [
-          const Text(
-            'New resolution',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          Text(
+            widget.heading,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Start from a template or fill in three fields.',
             style: TextStyle(color: C.muted),
           ),
@@ -196,7 +253,7 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
           ),
           const SizedBox(height: 20),
           const _Label('3 · DISTRACTOR APPS'),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 10),
             child: Text(
               'Apps that compete with this goal. Time in them is shown as missed progress.',
@@ -248,12 +305,14 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
           ),
           const SizedBox(height: 24),
           PrimaryButton(
-            'Start $_days-day challenge',
+            widget.submitLabel ?? 'Start $_days-day challenge',
             icon: Icons.flag_rounded,
             onTap: !valid
                 ? null
-                : () async {
-                    await s.addResolution(
+                : () => Navigator.pop(
+                    context,
+                    ResolutionDraft(
+                      id: widget.initial?.id,
                       title: _title.text.trim(),
                       emoji: _emoji,
                       target: _target.text.trim(),
@@ -261,9 +320,8 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
                       cadence: _cadence,
                       targetDays: _days,
                       distractors: _distract.toList(),
-                    );
-                    if (context.mounted) Navigator.pop(context);
-                  },
+                    ),
+                  ),
           ),
         ],
       ),
@@ -283,21 +341,21 @@ class _AddResolutionSheetState extends State<_AddResolutionSheet> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        hintStyle: const TextStyle(color: C.faint, fontWeight: FontWeight.w400),
-        labelStyle: const TextStyle(color: C.muted),
+        hintStyle: TextStyle(color: C.faint, fontWeight: FontWeight.w400),
+        labelStyle: TextStyle(color: C.muted),
         filled: true,
         fillColor: C.card2,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: C.border),
+          borderSide: BorderSide(color: C.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: C.border),
+          borderSide: BorderSide(color: C.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: C.mint),
+          borderSide: BorderSide(color: C.mint),
         ),
       ),
     );
@@ -312,7 +370,7 @@ class _Label extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       t,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11.5,
         letterSpacing: 1.1,
         fontWeight: FontWeight.w700,
@@ -383,7 +441,7 @@ Future<void> showResolutionOptions(BuildContext context, Resolution r) {
             const SizedBox(height: 4),
             Text(
               '$days of ${r.targetDays} days · 🔥 ${s.resolutionStreak(r)}-day streak',
-              style: const TextStyle(color: C.muted),
+              style: TextStyle(color: C.muted),
             ),
             const SizedBox(height: 14),
             if (r.distractors.isNotEmpty)
@@ -406,6 +464,15 @@ Future<void> showResolutionOptions(BuildContext context, Resolution r) {
                     builder: (_) => FocusScreen(resolutionId: r.id),
                   ),
                 );
+              },
+            ),
+            const SizedBox(height: 10),
+            GhostButton(
+              'Edit resolution',
+              icon: Icons.edit_outlined,
+              onTap: () {
+                Navigator.pop(ctx);
+                showEditResolution(context, r);
               },
             ),
             const SizedBox(height: 10),

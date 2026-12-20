@@ -65,7 +65,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     color: C.mint.withValues(alpha: .12),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.add_rounded, color: C.mint),
+                  child: Icon(Icons.add_rounded, color: C.mint),
                 ),
               ),
             ],
@@ -166,21 +166,21 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     children: [
                       _dot(C.mint),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         'clean',
                         style: TextStyle(fontSize: 11, color: C.muted),
                       ),
                       const SizedBox(width: 10),
                       _dot(C.amber),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         'partial',
                         style: TextStyle(fontSize: 11, color: C.muted),
                       ),
                       const SizedBox(width: 10),
                       _dot(C.coral),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         'slip',
                         style: TextStyle(fontSize: 11, color: C.muted),
                       ),
@@ -214,14 +214,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.shield_rounded, size: 15, color: C.mint),
+                  Icon(Icons.shield_rounded, size: 15, color: C.mint),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       streak.shields > 0
                           ? '${streak.shields} streak shield${streak.shields > 1 ? 's' : ''} ready to absorb a slip. Earn 1 more every 6 clean days.'
                           : 'Earn a streak shield after 6 clean days in a row.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: C.muted,
                         height: 1.4,
@@ -250,7 +250,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Milestones at day 7, 14, 21 and 30 appear automatically.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: C.muted, fontSize: 13),
@@ -321,12 +321,12 @@ class _Tile extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   unit,
-                  style: const TextStyle(color: C.muted, fontSize: 13),
+                  style: TextStyle(color: C.muted, fontSize: 13),
                 ),
               ],
             ),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(fontSize: 12, color: C.muted)),
+            Text(label, style: TextStyle(fontSize: 12, color: C.muted)),
           ],
         ),
       ],
@@ -366,7 +366,7 @@ class _MilestoneCard extends StatelessWidget {
                     ),
                     Text(
                       '${res.targetDays}-day ${res.targetDays >= 90 ? 'reset' : 'build'} · $done done',
-                      style: const TextStyle(fontSize: 12, color: C.muted),
+                      style: TextStyle(fontSize: 12, color: C.muted),
                     ),
                   ],
                 ),
@@ -431,13 +431,13 @@ class _Step extends StatelessWidget {
                         : null,
                   ),
                   child: m.done
-                      ? const Icon(Icons.check_rounded, size: 16, color: C.bg)
+                      ? Icon(Icons.check_rounded, size: 16, color: C.onAccent)
                       : (m.current
                             ? Center(
                                 child: Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: C.sky,
                                     shape: BoxShape.circle,
                                   ),

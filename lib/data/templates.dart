@@ -17,6 +17,39 @@ class ResolutionTemplate {
   final String focus;
 }
 
+/// An editable resolution that has not been saved yet (used by the
+/// onboarding plan builder and the add/edit sheet).
+class ResolutionDraft {
+  ResolutionDraft({
+    this.id,
+    required this.title,
+    this.emoji = '🎯',
+    this.target = '',
+    this.targetMinutes = 60,
+    this.cadence = 'daily',
+    this.targetDays = 30,
+    List<String>? distractors,
+  }) : distractors = distractors ?? [];
+
+  factory ResolutionDraft.fromTemplate(ResolutionTemplate t) => ResolutionDraft(
+    title: t.title,
+    emoji: t.emoji,
+    target: t.target,
+    targetMinutes: t.targetMinutes,
+    cadence: t.cadence,
+    targetDays: t.targetDays,
+  );
+
+  final int? id; // set when editing a saved resolution
+  String title;
+  String emoji;
+  String target;
+  int targetMinutes;
+  String cadence;
+  int targetDays;
+  List<String> distractors;
+}
+
 /// 1-tap starters (BRD §2 – Resolution Planner).
 const kTemplates = <ResolutionTemplate>[
   ResolutionTemplate(

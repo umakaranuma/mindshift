@@ -71,7 +71,7 @@ class TodayScreen extends StatelessWidget {
                     children: [
                       Text(
                         '${_greeting()}$name',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: C.muted,
                           fontWeight: FontWeight.w500,
@@ -118,7 +118,7 @@ class TodayScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text('${(comp * 100).round()}%', style: num(26)),
-                              const Text(
+                              Text(
                                 'done',
                                 style: TextStyle(fontSize: 11, color: C.muted),
                               ),
@@ -138,7 +138,7 @@ class TodayScreen extends StatelessWidget {
                           due.isEmpty
                               ? 'None due today'
                               : '$done of ${due.length} habits',
-                          style: const TextStyle(fontSize: 12, color: C.muted),
+                          style: TextStyle(fontSize: 12, color: C.muted),
                         ),
                       ],
                     ),
@@ -166,7 +166,7 @@ class TodayScreen extends StatelessWidget {
                               ),
                               Text(
                                 'of ${fmtMinutes(budget)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: C.muted,
                                 ),
@@ -236,7 +236,7 @@ class TodayScreen extends StatelessWidget {
           if (s.resolutions.isEmpty)
             _EmptyHabits(onAdd: () => showAddResolution(context))
           else if (due.isEmpty)
-            const BentoCard(
+            BentoCard(
               child: Text(
                 'Nothing is due today. Rest day. 🌿',
                 style: TextStyle(color: C.muted),
@@ -271,7 +271,7 @@ class TodayScreen extends StatelessWidget {
                     color: C.sky.withValues(alpha: .18),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.timer_rounded, color: C.sky),
+                  child: Icon(Icons.timer_rounded, color: C.sky),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -290,12 +290,12 @@ class TodayScreen extends StatelessWidget {
                         s.focusMinutesToday == 0
                             ? '25 min focus · 5 min break · recharges your brain'
                             : '${s.focusMinutesToday} min focused today · keep going',
-                        style: const TextStyle(fontSize: 12, color: C.muted),
+                        style: TextStyle(fontSize: 12, color: C.muted),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: C.muted),
+                Icon(Icons.chevron_right_rounded, color: C.muted),
               ],
             ),
           ),
@@ -326,13 +326,13 @@ class _ShieldBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.shield_rounded, size: 17, color: C.mint),
+          Icon(Icons.shield_rounded, size: 17, color: C.mint),
           const SizedBox(width: 6),
           Text('$count', style: num(15, color: C.mint)),
           const SizedBox(width: 4),
           Text(
             count == 1 ? 'shield' : 'shields',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: C.mint,
               fontWeight: FontWeight.w600,
@@ -357,7 +357,7 @@ class _SampleStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: C.amber.withValues(alpha: .3)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.science_rounded, size: 17, color: C.amber),
           SizedBox(width: 10),
@@ -398,7 +398,7 @@ class _BrainCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'FOCUS VS OVERLOAD INDEX',
                   style: TextStyle(
                     fontSize: 10.5,
@@ -412,7 +412,7 @@ class _BrainCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text('${score.total}', style: num(40, color: col)),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 6, left: 4),
                       child: Text(
                         '/100',
@@ -433,12 +433,12 @@ class _BrainCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   score.stage.nudge,
-                  style: const TextStyle(fontSize: 12.5, color: C.muted),
+                  style: TextStyle(fontSize: 12.5, color: C.muted),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: C.faint),
+          Icon(Icons.chevron_right_rounded, color: C.faint),
         ],
       ),
     );
@@ -491,7 +491,7 @@ class _AddButton extends StatelessWidget {
         color: C.mint.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(30),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.add_rounded, size: 17, color: C.mint),
@@ -524,7 +524,7 @@ class _EmptyHabits extends StatelessWidget {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Pick a 1-tap template or build your own in three fields.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: C.muted),
@@ -573,10 +573,10 @@ class _HabitRow extends StatelessWidget {
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 child: done
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_rounded,
                         key: ValueKey('y'),
-                        color: C.bg,
+                        color: C.onAccent,
                         size: 26,
                       )
                     : const SizedBox(key: ValueKey('n')),
@@ -607,7 +607,7 @@ class _HabitRow extends StatelessWidget {
                   res.target.isEmpty ? '${res.targetMinutes} min' : res.target,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: C.muted),
+                  style: TextStyle(fontSize: 12, color: C.muted),
                 ),
               ],
             ),
@@ -719,7 +719,7 @@ class _UsageToday extends StatelessWidget {
                                   ),
                                 ),
                                 if (flagged.contains(a.pkg))
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.only(right: 8),
                                     child: Icon(
                                       Icons.flag_rounded,
@@ -752,7 +752,7 @@ class _UsageToday extends StatelessWidget {
                   ),
                 ),
               if (top.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(12),
                   child: Text(
                     'No app usage recorded yet today.',
@@ -796,7 +796,7 @@ class _Stat extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: C.muted),
+                style: TextStyle(fontSize: 12, color: C.muted),
               ),
             ),
           ],
@@ -806,7 +806,7 @@ class _Stat extends StatelessWidget {
           children: [
             Text(value, style: num(24)),
             if (sub != null)
-              Text(sub!, style: const TextStyle(fontSize: 11, color: C.faint)),
+              Text(sub!, style: TextStyle(fontSize: 11, color: C.faint)),
           ],
         ),
       ],

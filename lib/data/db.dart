@@ -114,6 +114,9 @@ class AppDb extends _$AppDb {
   Future<int> addResolution(ResolutionsCompanion c) =>
       into(resolutions).insert(c);
 
+  Future<void> updateResolution(int id, ResolutionsCompanion c) =>
+      (update(resolutions)..where((t) => t.id.equals(id))).write(c);
+
   Future<void> archiveResolution(int id) =>
       (update(resolutions)..where((t) => t.id.equals(id))).write(
         const ResolutionsCompanion(archived: Value(true)),

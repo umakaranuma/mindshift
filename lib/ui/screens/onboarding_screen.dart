@@ -1,9 +1,13 @@
+// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../data/models.dart';
+import '../../data/templates.dart';
 import '../../state/app_state.dart';
+import '../sheets/add_resolution_sheet.dart';
 import '../widgets/common.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -16,8 +20,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _page = PageController();
   int _i = 0;
 
-  String _focus = 'Exam/Study';
-  String _drain = 'TikTok/Reels';
+  final Set<String> _focus = {'Exam/Study'};
+  final Set<String> _drain = {'TikTok/Reels'};
+  final List<ResolutionDraft> _plan = [];
+  final Set<ResolutionDraft> _auto = {}; // untouched suggestions
   int _baseline = 1;
   String _lang = 'English';
   double _rate = 100;
@@ -38,7 +44,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ('Late-Night', FontAwesomeIcons.moon),
   ];
 
-  static const _steps = 5;
+  static const _steps = 6;
+
+  bool get _canContinue => switch (_i) {
+    0 => _focus.isNotEmpty,
+    1 => _drain.isNotEmpty,
+    _ => true,
+  };
 
   void _next() {
     if (_i < _steps - 1) {
@@ -54,11 +66,83 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     curve: Curves.easeOutCubic,
   );
 
+  int get _limit {
+    final s = context.read<AppState>();
+    return s.isPro ? 99 : AppState.freeLimit;
+  }
+
+  /// Seeds the plan with one starter per chosen focus area. Suggestions the
+  /// user never touched are swapped out when they change their focus areas.
+  void _syncPlan() {
+    _plan.removeWhere(
+      (d) => _auto.contains(d) && !_focus.contains(_areaOf(d)),
+    );
+    _auto.removeWhere((d) => !_plan.contains(d));
+    for (final area in _focus) {
+      final t = kTemplates.where((t) => t.focus == area).firstOrNull;
+      if (t == null || _plan.length >= _limit) continue;
+      if (_plan.any((d) => d.title == t.title)) continue;
+      final d = ResolutionDraft.fromTemplate(t);
+      _plan.add(d);
+      _auto.add(d);
+    }
+  }
+
+  String _areaOf(ResolutionDraft d) =>
+      kTemplates.where((t) => t.title == d.title).firstOrNull?.focus ?? '';
+
+  void _limitHit() {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'The free plan holds $_limit active resolutions. '
+            'Remove one, or unlock unlimited with the Pro preview.',
+          ),
+          action: SnackBarAction(
+            label: 'Unlock',
+            onPressed: () {
+              context.read<AppState>().setProPreview(true);
+              setState(() {});
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> _addCustom([ResolutionTemplate? t]) async {
+    if (_plan.length >= _limit) return _limitHit();
+    final d = await showResolutionEditor(
+      context,
+      initial: t == null ? null : ResolutionDraft.fromTemplate(t),
+      heading: t == null ? 'Add a resolution' : 'Customise',
+      submitLabel: 'Add to my plan',
+    );
+    if (d != null && mounted) setState(() => _plan.add(d));
+  }
+
+  Future<void> _edit(ResolutionDraft d) async {
+    final r = await showResolutionEditor(
+      context,
+      initial: d,
+      heading: 'Edit resolution',
+      submitLabel: 'Save',
+    );
+    if (r == null || !mounted) return;
+    setState(() {
+      final i = _plan.indexOf(d);
+      _auto.remove(d);
+      _plan[i] = r;
+    });
+  }
+
   Future<void> _finish() async {
     final s = context.read<AppState>();
     await s.completeOnboarding(
-      focusArea: _focus,
-      drain: _drain,
+      plan: _plan,
+      focusArea: _focus.join(', '),
+      drain: _drain.join(', '),
       baselineIdx: _baseline,
       language: _lang,
       lkrPerGb: _rate,
@@ -84,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (_i > 0)
                     GestureDetector(
                       onTap: _back,
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_rounded,
                         color: C.muted,
                       ),
@@ -118,17 +202,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: PageView(
                 controller: _page,
                 physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: (v) => setState(() => _i = v),
+                onPageChanged: (v) => setState(() {
+                  _i = v;
+                  if (v == 3) _syncPlan();
+                }),
                 children: [
                   _step(
-                    'What\'s your main 2027 focus?',
-                    'We\'ll tailor your first resolutions.',
+                    'What do you want to focus on?',
+                    'Pick everything that matters — we\'ll suggest a resolution for each.',
                     Column(
                       children: [
                         for (final o in _focusOpts)
                           _Option(
-                            selected: _focus == o.$1,
-                            onTap: () => setState(() => _focus = o.$1),
+                            selected: _focus.contains(o.$1),
+                            multi: true,
+                            onTap: () => setState(
+                              () => _focus.contains(o.$1)
+                                  ? _focus.remove(o.$1)
+                                  : _focus.add(o.$1),
+                            ),
                             leading: Text(
                               o.$2,
                               style: const TextStyle(fontSize: 26),
@@ -140,17 +232,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   _step(
-                    'Your biggest time drain?',
-                    'Pick the one that eats most of your day.',
+                    'What eats your time?',
+                    'Pick all that apply — you can change this any time.',
                     Column(
                       children: [
                         for (final o in _drainOpts)
                           _Option(
-                            selected: _drain == o.$1,
-                            onTap: () => setState(() => _drain = o.$1),
+                            selected: _drain.contains(o.$1),
+                            multi: true,
+                            onTap: () => setState(
+                              () => _drain.contains(o.$1)
+                                  ? _drain.remove(o.$1)
+                                  : _drain.add(o.$1),
+                            ),
                             leading: FaIcon(
                               o.$2,
-                              color: _drain == o.$1 ? C.coral : C.muted,
+                              color: _drain.contains(o.$1) ? C.coral : C.muted,
                               size: 24,
                             ),
                             title: o.$1,
@@ -197,11 +294,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   _step(
+                    'Build your plan',
+                    'Add as many resolutions as you like. Tap one to edit it.',
+                    _planBody(),
+                  ),
+                  _step(
                     'Local setup',
                     'Optional. You can change these any time.',
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const Text(
+                          'Appearance',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Builder(
+                          builder: (ctx) {
+                            final st = ctx.watch<AppState>();
+                            return SegToggle<AppThemeMode>(
+                              value: st.themeMode,
+                              items: const {
+                                AppThemeMode.system: 'Auto',
+                                AppThemeMode.light: 'Light',
+                                AppThemeMode.dark: 'Dark',
+                              },
+                              onChanged: st.setThemeMode,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 26),
                         const Text(
                           'Language',
                           style: TextStyle(
@@ -247,7 +372,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           activeColor: C.amber,
                           onChanged: (v) => setState(() => _rate = v),
                         ),
-                        const Text(
+                        Text(
                           'Used to estimate how much mobile data your scrolling burns.',
                           style: TextStyle(color: C.muted, fontSize: 12.5),
                         ),
@@ -261,11 +386,110 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (_i < _steps - 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: PrimaryButton('Continue', onTap: _next),
+                child: PrimaryButton(
+                  _i == 3 && _plan.isEmpty ? 'Skip for now' : 'Continue',
+                  onTap: _canContinue ? _next : null,
+                ),
               ),
           ],
         ),
       ),
+    );
+  }
+
+  String _joinNice(List<String> l) => l.length <= 1
+      ? l.join()
+      : '${l.sublist(0, l.length - 1).join(', ')} and ${l.last}';
+
+  Widget _planBody() {
+    final used = _plan.length;
+    final left = kTemplates
+        .where((t) => !_plan.any((d) => d.title == t.title))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'YOUR RESOLUTIONS',
+              style: TextStyle(
+                fontSize: 11.5,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w700,
+                color: C.muted,
+              ),
+            ),
+            const Spacer(),
+            Pill(
+              _limit >= 99 ? '$used added' : '$used / $_limit free',
+              selected: used > 0,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (_plan.isEmpty)
+          BentoCard(
+            child: Column(
+              children: [
+                const Text('🎯', style: TextStyle(fontSize: 34)),
+                const SizedBox(height: 8),
+                const Text(
+                  'No resolutions yet',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Add one below, or skip and create them later from Today.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: C.muted, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        for (final d in _plan)
+          _PlanCard(
+            d: d,
+            onEdit: () => _edit(d),
+            onRemove: () => setState(() {
+              _plan.remove(d);
+              _auto.remove(d);
+            }),
+          ),
+        const SizedBox(height: 6),
+        GhostButton(
+          'Add your own resolution',
+          icon: Icons.add_rounded,
+          onTap: _addCustom,
+        ),
+        if (left.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          Text(
+            'QUICK ADD',
+            style: TextStyle(
+              fontSize: 11.5,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
+              color: C.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in left)
+                Pill(
+                  '${t.emoji}  ${t.title}',
+                  onTap: () {
+                    if (_plan.length >= _limit) return _limitHit();
+                    setState(() => _plan.add(ResolutionDraft.fromTemplate(t)));
+                  },
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 
@@ -282,7 +506,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       ),
       const SizedBox(height: 8),
-      Text(sub, style: const TextStyle(fontSize: 15, color: C.muted)),
+      Text(sub, style: TextStyle(fontSize: 15, color: C.muted)),
       const SizedBox(height: 26),
       body,
     ],
@@ -298,7 +522,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       children: [
-        const Text(
+        Text(
           'Your reality check',
           style: TextStyle(
             fontSize: 14,
@@ -318,7 +542,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Text(
                 '$hLabel/day scrolling',
-                style: const TextStyle(fontSize: 15, color: C.muted),
+                style: TextStyle(fontSize: 15, color: C.muted),
               ),
               const SizedBox(height: 4),
               Text(
@@ -328,9 +552,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'That\'s about $year full days a year on a screen — time you could give to your ${_focus.toLowerCase()} goals.',
+                'That\'s about $year full days a year on a screen — time you could give to your ${_joinNice(_focus.map((e) => e.toLowerCase()).toList())} goals.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: C.muted, height: 1.45),
+                style: TextStyle(color: C.muted, height: 1.45),
               ),
             ],
           ),
@@ -351,7 +575,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             await showDialog(
               context: context,
               builder: (_) => AlertDialog(
-                icon: const Icon(
+                icon: Icon(
                   Icons.cloud_sync_rounded,
                   color: C.sky,
                   size: 32,
@@ -360,7 +584,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   'Sign-in is coming',
                   textAlign: TextAlign.center,
                 ),
-                content: const Text(
+                content: Text(
                   'Email OTP sign-in and cloud backup are being connected. Start as a guest now — your data will merge into your account later.',
                   style: TextStyle(color: C.muted, height: 1.5),
                 ),
@@ -387,14 +611,17 @@ class _Option extends StatelessWidget {
     required this.leading,
     required this.title,
     this.subtitle,
-    this.color = C.mint,
-  });
+    this.multi = false,
+    Color? color,
+  }) : _color = color;
+  final bool multi;
   final bool selected;
   final VoidCallback onTap;
   final Widget leading;
   final String title;
   final String? subtitle;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? C.mint;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
@@ -429,7 +656,7 @@ class _Option extends StatelessWidget {
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: const TextStyle(fontSize: 12.5, color: C.muted),
+                      style: TextStyle(fontSize: 12.5, color: C.muted),
                     ),
                 ],
               ),
@@ -439,6 +666,8 @@ class _Option extends StatelessWidget {
               opacity: selected ? 1 : 0,
               child: Icon(Icons.check_circle_rounded, color: color),
             ),
+            if (multi && !selected)
+              Icon(Icons.circle_outlined, color: C.faint),
           ],
         ),
       ),
@@ -452,14 +681,99 @@ class _StatusLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const Icon(Icons.lock_rounded, size: 15, color: C.mint),
+      Icon(Icons.lock_rounded, size: 15, color: C.mint),
       const SizedBox(width: 8),
       Expanded(
         child: Text(
           text,
-          style: const TextStyle(fontSize: 12.5, color: C.muted, height: 1.4),
+          style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.4),
         ),
       ),
     ],
   );
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({
+    required this.d,
+    required this.onEdit,
+    required this.onRemove,
+  });
+  final ResolutionDraft d;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final cadence = switch (d.cadence) {
+      'weekdays' => 'Weekdays',
+      'weekly' => 'Weekly',
+      _ => 'Daily',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onEdit,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+          decoration: BoxDecoration(
+            color: C.card,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: C.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: C.mint.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(d.emoji, style: const TextStyle(fontSize: 24)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$cadence · ${d.targetDays}-day · ${fmtMinutes(d.targetMinutes.toDouble())}'
+                      '${d.target.isEmpty ? '' : '\n${d.target}'}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: C.muted,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit',
+                onPressed: onEdit,
+                icon: Icon(Icons.edit_outlined, size: 20, color: C.muted),
+              ),
+              IconButton(
+                tooltip: 'Remove',
+                onPressed: onRemove,
+                icon: Icon(Icons.close_rounded, size: 20, color: C.coral),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

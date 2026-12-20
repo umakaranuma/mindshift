@@ -41,18 +41,63 @@ Future<void> main() async {
   );
 }
 
-class MindShiftApp extends StatelessWidget {
+class MindShiftApp extends StatefulWidget {
   const MindShiftApp({super.key});
+
+  @override
+  State<MindShiftApp> createState() => _MindShiftAppState();
+}
+
+class _MindShiftAppState extends State<MindShiftApp>
+    with WidgetsBindingObserver {
+  bool? _lastDark;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
     final onboarded = context.select<AppState, bool>((s) => s.onboarded);
+    final mode = context.select<AppState, AppThemeMode>((s) => s.themeMode);
+    ThemeController.apply(mode);
+    final dark = C.dark;
+    if (_lastDark != null && _lastDark != dark) {
+      // const widgets don't depend on the theme, so nudge the whole tree.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ThemeController.repaintAll();
+      });
+    }
+    _lastDark = dark;
+    final icon = dark ? Brightness.light : Brightness.dark;
     return MaterialApp(
       title: 'MindShift',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      themeMode: ThemeMode.dark,
-      darkTheme: buildTheme(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: icon,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: icon,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
         child: onboarded

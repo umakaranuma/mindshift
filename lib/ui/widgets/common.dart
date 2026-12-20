@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_initializing_formals
 import 'dart:math';
 import 'dart:ui';
 
@@ -69,7 +70,7 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               letterSpacing: 1.1,
               fontWeight: FontWeight.w700,
@@ -195,13 +196,14 @@ class PrimaryButton extends StatelessWidget {
     super.key,
     this.onTap,
     this.icon,
-    this.color = C.mint,
+    Color? color,
     this.expand = true,
-  });
+  }) : _color = color;
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? C.mint;
   final bool expand;
 
   @override
@@ -214,7 +216,7 @@ class PrimaryButton extends StatelessWidget {
         onPressed: onTap,
         style: FilledButton.styleFrom(
           backgroundColor: color,
-          foregroundColor: C.bg,
+          foregroundColor: C.onAccent,
           disabledBackgroundColor: C.card2,
           disabledForegroundColor: C.faint,
           shape: RoundedRectangleBorder(
@@ -230,7 +232,7 @@ class PrimaryButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20, color: enabled ? C.bg : C.faint),
+              Icon(icon, size: 20, color: enabled ? C.onAccent : C.faint),
               const SizedBox(width: 8),
             ],
             Text(label),
@@ -253,7 +255,7 @@ class GhostButton extends StatelessWidget {
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         foregroundColor: C.text,
-        side: const BorderSide(color: C.border),
+        side: BorderSide(color: C.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
       ),
@@ -297,7 +299,12 @@ class ProgressRing extends StatelessWidget {
         curve: Curves.easeOutCubic,
         builder: (_, v, _) => CustomPaint(
           painter: _RingPainter(v, color, stroke),
-          child: Center(child: child),
+          child: Padding(
+            padding: EdgeInsets.all(stroke + 6),
+            child: Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: child),
+            ),
+          ),
         ),
       ),
     );
@@ -649,7 +656,7 @@ class FloatingNav extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.fade,
                                     softWrap: false,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: C.mint,
@@ -680,7 +687,9 @@ class Heatmap extends StatelessWidget {
     required this.intensity,
     required this.color,
     this.onTapDay,
+    this.maxCell = 22,
   });
+  final double maxCell;
   final int days;
   final double? Function(String date) intensity; // 0..1, null = no data
   final Color color;
@@ -697,7 +706,7 @@ class Heatmap extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 3.0;
-        final cell = min(22.0, (c.maxWidth - gap * (cols - 1)) / cols);
+        final cell = min(maxCell, (c.maxWidth - gap * (cols - 1)) / cols);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -759,10 +768,10 @@ class InfoBanner extends StatelessWidget {
     required this.body,
     this.action,
     this.onAction,
-    this.color = C.sky,
+    Color? color,
     this.secondary,
     this.onSecondary,
-  });
+  }) : _color = color;
   final IconData icon;
   final String title;
   final String body;
@@ -770,7 +779,8 @@ class InfoBanner extends StatelessWidget {
   final VoidCallback? onAction;
   final String? secondary;
   final VoidCallback? onSecondary;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? C.sky;
 
   @override
   Widget build(BuildContext context) {
@@ -806,7 +816,7 @@ class InfoBanner extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             body,
-            style: const TextStyle(fontSize: 13, height: 1.45, color: C.muted),
+            style: TextStyle(fontSize: 13, height: 1.45, color: C.muted),
           ),
           if (action != null) ...[
             const SizedBox(height: 14),

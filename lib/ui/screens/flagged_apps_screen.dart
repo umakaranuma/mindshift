@@ -73,7 +73,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
         actions: [
           TextButton(
             onPressed: () => setState(() => _sel = {...kDefaultFlagged}),
-            child: const Text('Reset', style: TextStyle(color: C.muted)),
+            child: Text('Reset', style: TextStyle(color: C.muted)),
           ),
         ],
       ),
@@ -83,7 +83,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Column(
               children: [
-                const Text(
+                Text(
                   'Time in flagged apps feeds your daily scroll limit, brain score, streaks and data-burn estimate.',
                   style: TextStyle(color: C.muted, fontSize: 13, height: 1.4),
                 ),
@@ -92,7 +92,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
                   onChanged: (v) => setState(() => _q = v),
                   decoration: InputDecoration(
                     hintText: 'Search apps',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
                       color: C.muted,
                     ),
@@ -101,15 +101,15 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: C.border),
+                      borderSide: BorderSide(color: C.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: C.border),
+                      borderSide: BorderSide(color: C.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: C.mint),
+                      borderSide: BorderSide(color: C.mint),
                     ),
                   ),
                 ),
@@ -118,7 +118,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: C.mint))
+                ? Center(child: CircularProgressIndicator(color: C.mint))
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 110),
                     itemCount: list.length,
@@ -136,7 +136,7 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
                         ),
                         subtitle: Text(
                           categoryOf(a.pkg).label,
-                          style: const TextStyle(fontSize: 12, color: C.faint),
+                          style: TextStyle(fontSize: 12, color: C.faint),
                         ),
                         trailing: AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
@@ -151,10 +151,10 @@ class _FlaggedAppsScreenState extends State<FlaggedAppsScreen> {
                             ),
                           ),
                           child: on
-                              ? const Icon(
+                              ? Icon(
                                   Icons.flag_rounded,
                                   size: 15,
-                                  color: C.bg,
+                                  color: C.onAccent,
                                 )
                               : null,
                         ),

@@ -43,7 +43,7 @@ class _BrainSheet extends StatelessWidget {
         Center(
           child: Text(
             'Brain Health ${b.healthPct}% · Load ${b.total}/100',
-            style: const TextStyle(color: C.muted),
+            style: TextStyle(color: C.muted),
           ),
         ),
         const SizedBox(height: 22),
@@ -86,7 +86,7 @@ class _BrainSheet extends StatelessWidget {
             color: C.card2,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Text(
+          child: Text(
             'This is a Focus vs. Overload Index — a behavioural proxy computed on your phone from app usage and habit check-ins. It is not a medical or clinical measure.',
             style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.45),
           ),
@@ -137,7 +137,7 @@ class _Row extends StatelessWidget {
                   ),
                   Text(
                     sub,
-                    style: const TextStyle(fontSize: 12, color: C.muted),
+                    style: TextStyle(fontSize: 12, color: C.muted),
                   ),
                 ],
               ),
@@ -148,7 +148,7 @@ class _Row extends StatelessWidget {
             ),
             Text(
               ' / ${max.toStringAsFixed(0)}',
-              style: const TextStyle(color: C.faint, fontSize: 12),
+              style: TextStyle(color: C.faint, fontSize: 12),
             ),
           ],
         ),

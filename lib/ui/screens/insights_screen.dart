@@ -230,7 +230,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
               ),
               if (s.syncing)
-                const SizedBox(
+                SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
@@ -309,7 +309,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       ),
                     ),
                     if (_offset != 0)
-                      const Text(
+                      Text(
                         'Tap for current',
                         style: TextStyle(fontSize: 11, color: C.sky),
                       ),
@@ -343,7 +343,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               : _range == Range.year
                               ? 'DAILY AVERAGE'
                               : 'TOTAL · ${_range == Range.week ? '7' : period.dates.length} DAYS',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             letterSpacing: 1,
                             fontWeight: FontWeight.w700,
@@ -472,12 +472,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
           'APP USAGE · RANKED',
           trailing: Text(
             '${ranked.length} apps',
-            style: const TextStyle(fontSize: 12, color: C.faint),
+            style: TextStyle(fontSize: 12, color: C.faint),
           ),
         ),
         BentoCard(
           child: ranked.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(14),
                   child: Center(
                     child: Text(
@@ -549,7 +549,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       ),
                     ),
                   const Spacer(),
-                  const Text(
+                  Text(
                     'less',
                     style: TextStyle(fontSize: 10.5, color: C.faint),
                   ),
@@ -571,7 +571,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       ),
                     ),
                   const SizedBox(width: 4),
-                  const Text(
+                  Text(
                     'more',
                     style: TextStyle(fontSize: 10.5, color: C.faint),
                   ),
@@ -665,7 +665,7 @@ class _Legend extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 6),
-      Text(label, style: const TextStyle(fontSize: 11.5, color: C.muted)),
+      Text(label, style: TextStyle(fontSize: 11.5, color: C.muted)),
     ],
   );
 }
@@ -700,7 +700,7 @@ class _Mini extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: C.muted),
+          style: TextStyle(fontSize: 11, color: C.muted),
         ),
       ],
     ),
@@ -744,7 +744,7 @@ class _UsageBars extends StatelessWidget {
           drawVerticalLine: false,
           horizontalInterval: maxY / 3,
           getDrawingHorizontalLine: (_) =>
-              const FlLine(color: C.border, strokeWidth: 1, dashArray: [4, 4]),
+              FlLine(color: C.border, strokeWidth: 1, dashArray: [4, 4]),
         ),
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(
@@ -764,7 +764,7 @@ class _UsageBars extends StatelessWidget {
                       meta: meta,
                       child: Text(
                         yLabel(v),
-                        style: const TextStyle(fontSize: 10, color: C.faint),
+                        style: TextStyle(fontSize: 10, color: C.faint),
                       ),
                     ),
             ),
@@ -801,7 +801,7 @@ class _UsageBars extends StatelessWidget {
           },
           touchTooltipData: BarTouchTooltipData(
             getTooltipColor: (_) => C.card2,
-            tooltipBorder: const BorderSide(color: C.border),
+            tooltipBorder: BorderSide(color: C.border),
             tooltipPadding: const EdgeInsets.symmetric(
               horizontal: 10,
               vertical: 6,
@@ -813,11 +813,11 @@ class _UsageBars extends StatelessWidget {
                   : e.date ?? '';
               return BarTooltipItem(
                 '${range == Range.year ? DateFormat('MMMM').format(DateTime(2000, gi + 1)) : title}\n',
-                const TextStyle(fontSize: 11, color: C.muted),
+                TextStyle(fontSize: 11, color: C.muted),
                 children: [
                   TextSpan(
                     text: fmtMinutes(e.totalMin),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: C.text,
@@ -915,7 +915,7 @@ class _AppBarRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${fmtDuration(ms / max(1, days), compact: true)}/day · ${(share * 100).round()}% of total',
-                    style: const TextStyle(fontSize: 11, color: C.faint),
+                    style: TextStyle(fontSize: 11, color: C.faint),
                   ),
                 ],
               ),
@@ -983,7 +983,7 @@ class _CategoryCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             e.key.label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: C.muted,
                             ),
@@ -1047,16 +1047,16 @@ class _CorrelationCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const _Legend(color: C.mint, label: 'Habits done %'),
+              _Legend(color: C.mint, label: 'Habits done %'),
               const SizedBox(width: 16),
-              const _Legend(color: C.coral, label: 'Scroll vs limit %'),
+              _Legend(color: C.coral, label: 'Scroll vs limit %'),
             ],
           ),
           const SizedBox(height: 14),
           SizedBox(
             height: 170,
             child: !has
-                ? const Center(
+                ? Center(
                     child: Text(
                       'Check in habits and sync usage to see the link.',
                       style: TextStyle(color: C.muted),
@@ -1096,7 +1096,7 @@ class _CorrelationCard extends StatelessWidget {
                               meta: m,
                               child: Text(
                                 '${v.round()}%',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   color: C.faint,
                                 ),
@@ -1117,7 +1117,7 @@ class _CorrelationCard extends StatelessWidget {
                                       DateFormat('d MMM').format(
                                         addDays(t, -(n - 1 - v.toInt())),
                                       ),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10,
                                         color: C.faint,
                                       ),
@@ -1177,7 +1177,7 @@ class _CorrelationCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.lightbulb_rounded, size: 18, color: C.amber),
+                  Icon(Icons.lightbulb_rounded, size: 18, color: C.amber),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1198,7 +1198,7 @@ class _CorrelationCard extends StatelessWidget {
 class _RetentionNote extends StatelessWidget {
   const _RetentionNote();
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,47 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Calm Bento-Grid Dark UI tokens (BRD §5).
+/// Calm Bento-Grid design tokens (BRD §5) with a dark and a light palette.
+///
+/// Colours are getters so every widget picks up the active palette on its
+/// next build. [ThemeController] flips [C.dark] and forces a tree rebuild.
 class C {
-  static const bg = Color(0xFF0B0D10);
-  static const card = Color(0xFF151921);
-  static const card2 = Color(0xFF1B212C);
-  static const border = Color(0xFF232A36);
-  static const mint = Color(0xFF2EE59D);
-  static const coral = Color(0xFFFF6B6B);
-  static const sky = Color(0xFF5C9DFF);
-  static const amber = Color(0xFFFFB84D);
-  static const violet = Color(0xFFA78BFA);
-  static const text = Color(0xFFE6ECF5);
-  static const muted = Color(0xFF9AA5B8);
-  static const faint = Color(0xFF5E6878);
+  static bool dark = true;
+
+  static Color _p(int d, int l) => Color(dark ? d : l);
+
+  // surfaces
+  static Color get bg => _p(0xFF0B0D10, 0xFFF3F5F9);
+  static Color get card => _p(0xFF151921, 0xFFFFFFFF);
+  static Color get card2 => _p(0xFF1B212C, 0xFFECEFF5);
+  static Color get border => _p(0xFF232A36, 0xFFDFE4EC);
+  // accents (slightly deeper in light mode for contrast on white)
+  static Color get mint => _p(0xFF2EE59D, 0xFF0B9A68);
+  static Color get coral => _p(0xFFFF6B6B, 0xFFE5484D);
+  static Color get sky => _p(0xFF5C9DFF, 0xFF2F6FED);
+  static Color get amber => _p(0xFFFFB84D, 0xFFC77700);
+  static Color get violet => _p(0xFFA78BFA, 0xFF7C5CE0);
+  // text
+  static Color get text => _p(0xFFE6ECF5, 0xFF111827);
+  static Color get muted => _p(0xFF9AA5B8, 0xFF566074);
+  static Color get faint => _p(0xFF5E6878, 0xFF98A2B3);
+  /// Foreground used on top of a solid accent fill (buttons, check marks).
+  static Color get onAccent => _p(0xFF0B0D10, 0xFFFFFFFF);
 }
 
 const tnum = [FontFeature.tabularFigures()];
 
-TextStyle num(
-  double size, {
-  FontWeight w = FontWeight.w700,
-  Color color = C.text,
-}) => TextStyle(
-  fontSize: size,
-  fontWeight: w,
-  color: color,
-  fontFeatures: tnum,
-  height: 1.1,
-  letterSpacing: -0.5,
-);
+TextStyle num(double size, {FontWeight w = FontWeight.w700, Color? color}) =>
+    TextStyle(
+      fontSize: size,
+      fontWeight: w,
+      color: color ?? C.text,
+      fontFeatures: tnum,
+      height: 1.1,
+      letterSpacing: -0.5,
+    );
 
 ThemeData buildTheme() {
+  final dark = C.dark;
   final base = ThemeData(
-    brightness: Brightness.dark,
+    brightness: dark ? Brightness.dark : Brightness.light,
     useMaterial3: true,
     scaffoldBackgroundColor: C.bg,
-    colorScheme: const ColorScheme.dark(
+    colorScheme: ColorScheme(
+      brightness: dark ? Brightness.dark : Brightness.light,
       primary: C.mint,
-      onPrimary: C.bg,
+      onPrimary: C.onAccent,
       secondary: C.sky,
+      onSecondary: C.onAccent,
       error: C.coral,
+      onError: C.onAccent,
       surface: C.card,
       onSurface: C.text,
     ),
@@ -52,13 +65,14 @@ ThemeData buildTheme() {
   return base.copyWith(
     textTheme: text,
     splashFactory: InkSparkle.splashFactory,
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: C.bg,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
     dividerColor: C.border,
+    dividerTheme: DividerThemeData(color: C.border, thickness: 1),
     sliderTheme: base.sliderTheme.copyWith(
       activeTrackColor: C.mint,
       inactiveTrackColor: C.border,
@@ -67,7 +81,7 @@ ThemeData buildTheme() {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? C.bg : C.muted,
+        (s) => s.contains(WidgetState.selected) ? C.onAccent : C.muted,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? C.mint : C.card2,
@@ -76,7 +90,7 @@ ThemeData buildTheme() {
         (s) => s.contains(WidgetState.selected) ? C.mint : C.border,
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: C.card,
       surfaceTintColor: Colors.transparent,
       modalBackgroundColor: C.card,
@@ -90,14 +104,41 @@ ThemeData buildTheme() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: C.border),
+        side: BorderSide(color: C.border),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: C.card2,
-      contentTextStyle: const TextStyle(color: C.text),
+      contentTextStyle: TextStyle(color: C.text),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
+}
+
+/// Which palette the user asked for.
+enum AppThemeMode { system, light, dark }
+
+/// Resolves [AppThemeMode] to a palette and repaints the whole widget tree
+/// (token getters are read at build time, so const widgets need a nudge).
+class ThemeController {
+  static void apply(AppThemeMode mode) {
+    final platformDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    C.dark = switch (mode) {
+      AppThemeMode.dark => true,
+      AppThemeMode.light => false,
+      AppThemeMode.system => platformDark,
+    };
+  }
+
+  static void repaintAll() {
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  }
 }

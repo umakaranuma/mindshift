@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_initializing_formals
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -44,7 +45,7 @@ class YouScreen extends StatelessWidget {
                     ? 'Needed for real screen-time numbers'
                     : 'Available on Android phones'),
           trailing: s.hasUsageAccess
-              ? const _StatusChip('On', C.mint)
+              ? _StatusChip('On', C.mint)
               : _ActionChip(
                   'Connect',
                   s.usageSupported ? s.native.openUsageSettings : null,
@@ -85,7 +86,7 @@ class YouScreen extends StatelessWidget {
               ? 'Counting swipes in TikTok, Reels, Shorts & Facebook'
               : 'Optional · counts swipes in short-video apps',
           trailing: s.accessibilityOn
-              ? const _StatusChip('On', C.mint)
+              ? _StatusChip('On', C.mint)
               : _ActionChip(
                   'Enable',
                   !s.usageSupported
@@ -124,7 +125,7 @@ class YouScreen extends StatelessWidget {
               const Divider(height: 28),
               Row(
                 children: [
-                  const Icon(Icons.bedtime_rounded, size: 20, color: C.violet),
+                  Icon(Icons.bedtime_rounded, size: 20, color: C.violet),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
@@ -190,7 +191,7 @@ class YouScreen extends StatelessWidget {
           ).push(MaterialPageRoute(builder: (_) => const FlaggedAppsScreen())),
           child: Row(
             children: [
-              const Icon(Icons.flag_rounded, color: C.coral),
+              Icon(Icons.flag_rounded, color: C.coral),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -205,12 +206,36 @@ class YouScreen extends StatelessWidget {
                     ),
                     Text(
                       '${s.flagged.length} apps count towards your scroll limit',
-                      style: const TextStyle(fontSize: 12.5, color: C.muted),
+                      style: TextStyle(fontSize: 12.5, color: C.muted),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: C.muted),
+              Icon(Icons.chevron_right_rounded, color: C.muted),
+            ],
+          ),
+        ),
+
+        // --------------------------------------------- appearance
+        const SectionTitle('APPEARANCE'),
+        BentoCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegToggle<AppThemeMode>(
+                value: s.themeMode,
+                items: const {
+                  AppThemeMode.system: 'Auto',
+                  AppThemeMode.light: 'Light',
+                  AppThemeMode.dark: 'Dark',
+                },
+                onChanged: s.setThemeMode,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Auto follows your phone\'s light or dark setting.',
+                style: TextStyle(color: C.muted, fontSize: 12.5),
+              ),
             ],
           ),
         ),
@@ -251,10 +276,10 @@ class YouScreen extends StatelessWidget {
                   color: C.violet.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.groups_rounded, color: C.violet),
+                child: Icon(Icons.groups_rounded, color: C.violet),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -273,7 +298,7 @@ class YouScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const _StatusChip('Soon', C.violet),
+              _StatusChip('Soon', C.violet),
             ],
           ),
         ),
@@ -290,7 +315,7 @@ class YouScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.workspace_premium_rounded, color: C.amber),
+                  Icon(Icons.workspace_premium_rounded, color: C.amber),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -308,7 +333,7 @@ class YouScreen extends StatelessWidget {
                 s.isPro
                     ? 'All Pro features are unlocked for testing. Real subscriptions will go through RevenueCat.'
                     : '3 active resolutions, daily summary, basic Pomodoro and 7-day history. Pro adds unlimited resolutions, full widget suite, per-app limits and circles.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: C.muted,
                   height: 1.45,
@@ -332,7 +357,7 @@ class YouScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.language_rounded, color: C.sky, size: 20),
+                  Icon(Icons.language_rounded, color: C.sky, size: 20),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
@@ -358,7 +383,7 @@ class YouScreen extends StatelessWidget {
                 ],
               ),
               if (s.language != 'English')
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 6),
                   child: Text(
                     'Sinhala and Tamil screen text is being translated; it will switch on automatically.',
@@ -409,7 +434,7 @@ class YouScreen extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context, true),
-                          child: const Text(
+                          child: Text(
                             'Delete all',
                             style: TextStyle(color: C.coral),
                           ),
@@ -424,7 +449,7 @@ class YouScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        const Center(
+        Center(
           child: Text(
             'MindShift 1.0 · local-first · your data stays on your phone',
             style: TextStyle(fontSize: 11.5, color: C.faint),
@@ -448,24 +473,24 @@ class YouScreen extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        icon: const Icon(Icons.privacy_tip_rounded, color: C.sky, size: 32),
+        icon: Icon(Icons.privacy_tip_rounded, color: C.sky, size: 32),
         title: Text(title, textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: Text(
             body,
-            style: const TextStyle(color: C.muted, height: 1.5, fontSize: 14),
+            style: TextStyle(color: C.muted, height: 1.5, fontSize: 14),
           ),
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Not now', style: TextStyle(color: C.muted)),
+            child: Text('Not now', style: TextStyle(color: C.muted)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: C.mint,
-              foregroundColor: C.bg,
+              foregroundColor: C.onAccent,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('I understand, continue'),
@@ -521,7 +546,7 @@ class _ProfileCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          const Icon(
+                          Icon(
                             Icons.edit_rounded,
                             size: 14,
                             color: C.faint,
@@ -531,7 +556,7 @@ class _ProfileCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Focus: ${s.focusArea} · Local-only',
-                        style: const TextStyle(fontSize: 12.5, color: C.muted),
+                        style: TextStyle(fontSize: 12.5, color: C.muted),
                       ),
                     ],
                   ),
@@ -561,7 +586,7 @@ class _ProfileCard extends StatelessWidget {
               onTap: () => showDialog(
                 context: context,
                 builder: (_) => AlertDialog(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.cloud_sync_rounded,
                     color: C.sky,
                     size: 32,
@@ -570,7 +595,7 @@ class _ProfileCard extends StatelessWidget {
                     'Cloud sync is coming',
                     textAlign: TextAlign.center,
                   ),
-                  content: const Text(
+                  content: Text(
                     'Email-OTP sign-in and backup are being connected. Until then everything you do is saved locally and nothing is lost — your guest data will be merged when you sign in.',
                     style: TextStyle(color: C.muted, height: 1.5),
                   ),
@@ -593,7 +618,7 @@ class _ProfileCard extends StatelessWidget {
     children: [
       Text(v, style: num(22, color: c)),
       const SizedBox(height: 3),
-      Text(l, style: const TextStyle(fontSize: 11, color: C.muted)),
+      Text(l, style: TextStyle(fontSize: 11, color: C.muted)),
     ],
   );
 
@@ -667,7 +692,7 @@ class _AccessTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: C.muted,
                   height: 1.35,
@@ -723,7 +748,7 @@ class _ActionChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
-          color: onTap == null ? C.faint : C.bg,
+          color: onTap == null ? C.faint : C.onAccent,
         ),
       ),
     ),
@@ -752,7 +777,7 @@ class _SwitchRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 12, color: C.muted),
+              style: TextStyle(fontSize: 12, color: C.muted),
             ),
           ],
         ),
@@ -768,13 +793,14 @@ class _TapRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.color = C.sky,
-  });
+    Color? color,
+  }) : _color = color;
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? C.sky;
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
@@ -796,7 +822,7 @@ class _TapRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 12, color: C.muted),
+                  style: TextStyle(fontSize: 12, color: C.muted),
                 ),
               ],
             ),
@@ -922,7 +948,7 @@ class _WidgetPreviews extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${fmtMinutes(flagged)} / ${fmtMinutes(s.scrollBudgetMin)}',
-                  style: const TextStyle(fontSize: 10.5, color: C.muted),
+                  style: TextStyle(fontSize: 10.5, color: C.muted),
                 ),
               ],
             ),
@@ -939,13 +965,13 @@ class _WidgetPreviews extends StatelessWidget {
                   fmtDuration(s.totalMsOn(s.today), compact: true),
                   style: num(30, color: C.sky),
                 ),
-                const Text(
+                Text(
                   'screen time today',
                   style: TextStyle(fontSize: 10.5, color: C.muted),
                 ),
                 const SizedBox(height: 10),
                 Text('${s.scrollsOn(s.today)}', style: num(22, color: C.coral)),
-                const Text(
+                Text(
                   'scrolls',
                   style: TextStyle(fontSize: 10.5, color: C.muted),
                 ),
@@ -969,7 +995,7 @@ class _WidgetPreviews extends StatelessWidget {
                       style: num(16, color: C.amber),
                     ),
                     const Spacer(),
-                    const Icon(Icons.shield_rounded, size: 15, color: C.mint),
+                    Icon(Icons.shield_rounded, size: 15, color: C.mint),
                     Text(' ${streak.shields}', style: num(14, color: C.mint)),
                   ],
                 ),
@@ -994,7 +1020,7 @@ class _WidgetPreviews extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'last 14 days',
                   style: TextStyle(fontSize: 10.5, color: C.muted),
                 ),
@@ -1011,6 +1037,7 @@ class _WidgetPreviews extends StatelessWidget {
                 Heatmap(
                   days: 56,
                   color: C.mint,
+                  maxCell: 11,
                   intensity: (k) => s.completionOn(k),
                 ),
               ],
@@ -1038,8 +1065,8 @@ class _WCard extends StatelessWidget {
             width: width,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF181E29), Color(0xFF10141B)],
+              gradient: LinearGradient(
+                colors: [C.card2, C.card],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -1054,7 +1081,7 @@ class _WCard extends StatelessWidget {
           padding: const EdgeInsets.only(left: 6),
           child: Text(
             title,
-            style: const TextStyle(fontSize: 11.5, color: C.muted),
+            style: TextStyle(fontSize: 11.5, color: C.muted),
           ),
         ),
       ],

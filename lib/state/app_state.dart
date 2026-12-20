@@ -1,3 +1,5 @@
+import '../data/templates.dart';
+import '../core/theme.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -143,6 +145,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   int get sleepCutoffMin => prefs.getInt('sleep_cutoff') ?? (22 * 60 + 30);
   bool get showLkr => prefs.getBool('show_lkr') ?? true;
   bool get compactMode => prefs.getBool('compact') ?? false;
+  AppThemeMode get themeMode {
+    final i = prefs.getInt('theme_mode') ?? 0;
+    return AppThemeMode.values[i.clamp(0, AppThemeMode.values.length - 1)];
+  }
+
   bool get sampleMode => prefs.getBool('sample_mode') ?? false;
   bool get proPreview => prefs.getBool('pro_preview') ?? false;
   bool get overlayOn => prefs.getBool('overlay_on') ?? false;
@@ -170,7 +177,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required int baselineIdx,
     required String language,
     required double lkrPerGb,
+    List<ResolutionDraft> plan = const [],
   }) async {
+    for (final d in plan) {
+      await saveDraft(d);
+    }
     await prefs.setString('focus_area', focusArea);
     await prefs.setString('drain', drain);
     await prefs.setInt('baseline_idx', baselineIdx);
@@ -184,6 +195,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> setSleepCutoff(int m) => _set(prefs.setInt('sleep_cutoff', m));
   Future<void> setLkrPerGb(double v) => _set(prefs.setDouble('lkr_gb', v));
   Future<void> setShowLkr(bool v) => _set(prefs.setBool('show_lkr', v));
+  Future<void> setThemeMode(AppThemeMode m) =>
+      _set(prefs.setInt('theme_mode', m.index));
   Future<void> setCompact(bool v) => _set(prefs.setBool('compact', v));
   Future<void> setLanguage(String v) => _set(prefs.setString('lang', v));
   Future<void> setProPreview(bool v) => _set(prefs.setBool('pro_preview', v));
@@ -376,6 +389,33 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         startDate: today,
       ),
     );
+  }
+
+  Future<void> saveDraft(ResolutionDraft d) async {
+    if (d.id == null) {
+      await addResolution(
+        title: d.title,
+        emoji: d.emoji,
+        target: d.target,
+        targetMinutes: d.targetMinutes,
+        cadence: d.cadence,
+        targetDays: d.targetDays,
+        distractors: d.distractors,
+      );
+    } else {
+      await db.updateResolution(
+        d.id!,
+        ResolutionsCompanion(
+          title: Value(d.title),
+          emoji: Value(d.emoji),
+          target: Value(d.target),
+          targetMinutes: Value(d.targetMinutes),
+          cadence: Value(d.cadence),
+          targetDays: Value(d.targetDays),
+          distractors: Value(d.distractors.join(',')),
+        ),
+      );
+    }
   }
 
   Future<void> archiveResolution(Resolution r) => db.archiveResolution(r.id);
