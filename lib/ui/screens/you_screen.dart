@@ -4,11 +4,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/plans.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../widgets/common.dart';
 import 'flagged_apps_screen.dart';
+import 'plans_screen.dart';
 
 class YouScreen extends StatelessWidget {
   const YouScreen({super.key});
@@ -63,6 +65,10 @@ class YouScreen extends StatelessWidget {
             onChanged: !s.usageSupported
                 ? null
                 : (v) async {
+                    if (v && !s.can(Feature.floatingBubble)) {
+                      openPlans(context);
+                      return;
+                    }
                     if (v) {
                       final ok = await _disclose(
                         context,
@@ -92,6 +98,10 @@ class YouScreen extends StatelessWidget {
                   !s.usageSupported
                       ? null
                       : () async {
+                          if (!s.can(Feature.scrollCounter)) {
+                            openPlans(context);
+                            return;
+                          }
                           final ok = await _disclose(
                             context,
                             title: 'Turn on the scroll counter',
@@ -329,6 +339,7 @@ class YouScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         BentoCard(
+          onTap: () => openPlans(context),
           gradient: LinearGradient(
             colors: [C.amber.withValues(alpha: .13), C.card],
             begin: Alignment.topLeft,
@@ -351,13 +362,14 @@ class YouScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Icon(Icons.chevron_right_rounded, color: C.muted),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 s.isPro
-                    ? 'All Pro features are unlocked for testing. Real subscriptions will go through RevenueCat.'
-                    : '3 active resolutions, daily summary, basic Pomodoro and 7-day history. Pro adds unlimited resolutions, full widget suite, per-app limits and circles.',
+                    ? 'All Pro features are unlocked for testing. Real subscriptions will go through Google Play.'
+                    : '${s.resolutions.length} of ${FreeLimits.resolutions} resolutions used · last ${FreeLimits.historyDays} days of history. Tap to see what Pro adds.',
                 style: TextStyle(fontSize: 13, color: C.muted, height: 1.45),
               ),
               const SizedBox(height: 12),
@@ -975,6 +987,7 @@ class _WidgetPreviews extends StatelessWidget {
           _WCard(
             width: 168,
             title: 'Today at a glance',
+            locked: !s.can(Feature.allWidgets),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1000,6 +1013,7 @@ class _WidgetPreviews extends StatelessWidget {
           _WCard(
             width: 290,
             title: 'Streak',
+            locked: !s.can(Feature.allWidgets),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1048,6 +1062,7 @@ class _WidgetPreviews extends StatelessWidget {
           _WCard(
             width: 290,
             title: 'Habit calendar',
+            locked: !s.can(Feature.allWidgets),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1067,7 +1082,13 @@ class _WidgetPreviews extends StatelessWidget {
 }
 
 class _WCard extends StatelessWidget {
-  const _WCard({required this.width, required this.title, required this.child});
+  const _WCard({
+    required this.width,
+    required this.title,
+    required this.child,
+    this.locked = false,
+  });
+  final bool locked;
   final double width;
   final String title;
   final Widget child;
@@ -1093,7 +1114,24 @@ class _WCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: C.border),
             ),
-            child: child,
+            child: locked
+                ? GestureDetector(
+                    onTap: () => openPlans(context),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.lock_outline_rounded, color: C.amber),
+                            const SizedBox(height: 6),
+                            const ProBadge(),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )
+                : child,
           ),
         ),
         const SizedBox(height: 8),

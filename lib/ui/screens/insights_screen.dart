@@ -6,11 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/brand.dart';
+import '../../core/plans.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../state/app_state.dart';
 import '../sheets/day_sheet.dart';
 import '../widgets/common.dart';
+import 'plans_screen.dart';
 
 enum Range { day, week, month, year }
 
@@ -244,16 +246,22 @@ class _InsightsScreenState extends State<InsightsScreen> {
         const SizedBox(height: 14),
         SegToggle<Range>(
           value: _range,
-          items: const {
+          items: {
             Range.day: 'Day',
             Range.week: 'Week',
-            Range.month: 'Month',
-            Range.year: 'Year',
+            Range.month: s.isPro ? 'Month' : 'Month 🔒',
+            Range.year: s.isPro ? 'Year' : 'Year 🔒',
           },
-          onChanged: (v) => setState(() {
-            _range = v;
-            _offset = 0;
-          }),
+          onChanged: (v) {
+            if (!s.isPro && (v == Range.month || v == Range.year)) {
+              openPlans(context);
+              return;
+            }
+            setState(() {
+              _range = v;
+              _offset = 0;
+            });
+          },
         ),
         const SizedBox(height: 14),
 
@@ -294,7 +302,19 @@ class _InsightsScreenState extends State<InsightsScreen> {
           children: [
             _NavBtn(
               icon: Icons.chevron_left_rounded,
-              onTap: () => setState(() => _offset--),
+              onTap: () {
+                // Free plan: only the last 7 days are available.
+                final floor = switch (_range) {
+                  Range.day => -(FreeLimits.historyDays - 1),
+                  Range.week => 0,
+                  _ => -999,
+                };
+                if (!s.isPro && _offset - 1 < floor) {
+                  openPlans(context);
+                  return;
+                }
+                setState(() => _offset--);
+              },
             ),
             Expanded(
               child: GestureDetector(
@@ -523,7 +543,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ),
               const SizedBox(height: 14),
               Heatmap(
-                days: _heatDays,
+                days: s.isPro ? _heatDays : 30,
                 color: heatHabits ? C.mint : C.coral,
                 intensity: (k) {
                   if (heatHabits) return s.completionOn(k);
@@ -542,10 +562,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: Pill(
-                        d == 365 ? 'Year' : '${d}D',
-                        selected: _heatDays == d,
+                        (d == 365 ? 'Year' : '${d}D') +
+                            (s.isPro || d == 30 ? '' : ' 🔒'),
+                        selected: (s.isPro ? _heatDays : 30) == d,
                         color: C.sky,
-                        onTap: () => setState(() => _heatDays = d),
+                        onTap: () {
+                          if (!s.isPro && d != 30) {
+                            openPlans(context);
+                            return;
+                          }
+                          setState(() => _heatDays = d);
+                        },
                       ),
                     ),
                   const Spacer(),
@@ -583,7 +610,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
         // ------------------------------------------------ correlation
         const SectionTitle('HABITS vs SCROLLING · 30 DAYS'),
-        _CorrelationCard(),
+        if (s.isPro)
+          _CorrelationCard()
+        else
+          const ProLockCard(
+            title: 'Habits vs scrolling chart',
+            body: 'See whether finishing your habits means less scrolling.',
+          ),
 
         const SizedBox(height: 14),
         const _RetentionNote(),

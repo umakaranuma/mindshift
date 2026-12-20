@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Backend credentials (never commit). Copy env/supabase.example.json -> env/supabase.json
+/env/*.json
+!/env/*.example.json

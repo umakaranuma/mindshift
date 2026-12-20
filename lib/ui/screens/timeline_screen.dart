@@ -129,7 +129,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   : '${(cut * 100).round()}',
               unit: s.avgFlaggedLast7() == null ? '' : '%',
             ),
-            s.showLkr
+            (s.showLkr && s.isPro)
                 ? _Tile(
                     icon: Icons.savings_rounded,
                     color: C.violet,

@@ -1,5 +1,3 @@
-import '../data/templates.dart';
-import '../core/theme.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -9,9 +7,12 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/brand.dart';
+import '../core/plans.dart';
+import '../core/theme.dart';
 import '../data/db.dart';
 import '../data/models.dart';
 import '../data/sample_data.dart';
+import '../data/templates.dart';
 import '../services/native_bridge.dart';
 import 'app_meta.dart';
 
@@ -164,7 +165,19 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool get isPro => proPreview;
-  static const freeLimit = 3;
+  static const freeLimit = FreeLimits.resolutions;
+
+  /// Pro gate for every [Feature]. Today this follows the local Pro preview
+  /// switch; once RevenueCat is connected it will follow the real entitlement.
+  bool can(Feature f) => isPro;
+
+  /// Oldest day a Free user may look at (inclusive); null when unlimited.
+  String? get historyFloor => isPro
+      ? null
+      : dateKey(
+          addDays(midnight(DateTime.now()), -(FreeLimits.historyDays - 1)),
+        );
+
   bool get canAddResolution => isPro || resolutions.length < freeLimit;
 
   Future<void> _set(Future<bool> f) async {
@@ -500,7 +513,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         run++;
         sinceShield++;
         if (sinceShield >= 6) {
-          shields = min(3, shields + 1);
+          shields = min(
+            isPro ? FreeLimits.proShields : FreeLimits.shields,
+            shields + 1,
+          );
           sinceShield = 0;
         }
       }

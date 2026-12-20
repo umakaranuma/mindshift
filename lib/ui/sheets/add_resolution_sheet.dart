@@ -9,6 +9,7 @@ import '../../data/templates.dart';
 import '../../state/app_state.dart';
 import '../screens/focus_screen.dart';
 import '../widgets/common.dart';
+import '../screens/plans_screen.dart';
 
 Future<void> showAddResolution(BuildContext context) {
   final s = context.read<AppState>();
@@ -98,6 +99,17 @@ class _ProLockSheet extends StatelessWidget {
             },
           ),
           const SizedBox(height: 8),
+          GhostButton(
+            'See Free vs Pro',
+            expand: true,
+            onTap: () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              nav.push(
+                MaterialPageRoute<void>(builder: (_) => const PlansScreen()),
+              );
+            },
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Maybe later', style: TextStyle(color: C.muted)),

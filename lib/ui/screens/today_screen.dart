@@ -672,7 +672,7 @@ class _UsageToday extends StatelessWidget {
                     ? '${s.scrollsOn(s.today)}'
                     : 'Off',
               ),
-              if (s.showLkr)
+              if (s.showLkr && s.isPro)
                 _Stat(
                   icon: Icons.payments_rounded,
                   color: C.violet,
