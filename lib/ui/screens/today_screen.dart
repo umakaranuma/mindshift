@@ -586,23 +586,24 @@ class _HabitRow extends StatelessWidget {
               s.toggleCheckIn(res);
             },
             child: SizedBox(
-              width: 40,
+              width: 36,
               height: 44,
               child: Center(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  width: 24,
-                  height: 24,
+                // Same 20px box whether ticked or not, so it never jumps.
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: done ? C.mint : Colors.transparent,
                     border: Border.all(
                       color: done ? C.mint : C.faint,
-                      width: 1.8,
+                      width: 1.5,
                     ),
                   ),
                   child: done
-                      ? Icon(Icons.check_rounded, color: C.onAccent, size: 15)
+                      ? Icon(Icons.check_rounded, color: C.onAccent, size: 13)
                       : null,
                 ),
               ),
