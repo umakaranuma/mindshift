@@ -738,6 +738,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         for (final a in ranked.take(5))
           {
             'packageName': a.pkg,
+            'label': meta.of(a.pkg)?.label ?? fallbackName(a.pkg),
             'minutes': (a.ms / 60000).round(),
             'scrolls': a.scrolls,
           },

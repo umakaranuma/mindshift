@@ -248,7 +248,7 @@ class BrainOverlayService : Service() {
             }
             val label = try {
                 pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-            } catch (_: PackageManager.NameNotFoundException) { pkg }
+            } catch (_: PackageManager.NameNotFoundException) { item.optString("label", pkg).ifEmpty { pkg } }
 
             val name = TextView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)

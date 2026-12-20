@@ -147,10 +147,49 @@ def pill(img,text,cx,cy,fill=(255,255,255,235),color=(20,30,40),fsz=36,icon=True
 slide(1,'#14C08F','#087A58','Scroll less.\nDo more.','Your focus score, habits and screen time in one calm place.','today.png',seed=0)
 slide(2,'#0FA37F','#075E48','All your resolutions,\nin one place','Add, edit and check off goals. See every streak and your progress at a glance.','mgr_a.png',seed=1)
 slide(3,'#7C5CF0','#4527B8','Create a goal\nin seconds','Pick a ready-made template or build your own: daily, weekdays or weekly.','editor_b.png',fix=215,seed=0)
-slide(4,'#3F8CFF','#1D4ED8','Meet your\nBrain Score','A simple 0–100 guide to how scrolling affects your focus.','brain.png',seed=1,dim=True)
-slide(5,'#12B5B0','#0A6C80','See where your\ntime goes','Daily, weekly, monthly and yearly screen time at a glance.','insights_a.png',fix=0,seed=0)
-slide(6,'#F5A524','#C9620A','Build streaks\nthat last','Streak shields forgive a slip, so one bad day never erases your progress.','timeline.png',seed=0)
-slide(7,'#5B7BFA','#2E3DC0','Focus that\nrecharges you','Finish a 25-minute block tied to your goal and watch your score improve.','focus.png',seed=1)
+# ---- overlay slide: generic feed behind the real floating pill + panel
+def make_feed():
+    W2,H2=1080,2400
+    f=Image.new('RGB',(W2,H2),(244,245,249)); d=ImageDraw.Draw(f)
+    d.rectangle((0,0,W2,230),fill=(255,255,255))
+    d.rounded_rectangle((48,128,64+250,176),radius=24,fill=(226,230,238))
+    d.ellipse((952,118,952+64,182),fill=(226,230,238))
+    cols=[(255,214,196),(200,226,255),(214,240,214),(236,214,250)]
+    y=250
+    d.rectangle((0,y,W2,y+250),fill=(255,255,255))
+    for i in range(5):
+        x=48+i*196
+        d.ellipse((x-4,y+26,x+140,y+170),outline=(190,150,255),width=6)
+        d.ellipse((x+10,y+40,x+126,y+156),fill=cols[i%4])
+        d.rounded_rectangle((x+14,y+190,x+120,y+208),radius=9,fill=(226,230,238))
+    y=530
+    for k in range(3):
+        d.rectangle((0,y,W2,y+780),fill=(255,255,255))
+        d.ellipse((48,y+36,48+84,y+120),fill=cols[(k+1)%4])
+        d.rounded_rectangle((152,y+46,152+300,y+70),radius=12,fill=(226,230,238))
+        d.rounded_rectangle((152,y+86,152+190,y+106),radius=10,fill=(238,240,245))
+        d.rectangle((0,y+150,W2,y+630),fill=cols[k%4])
+        for j in range(4): d.ellipse((60+j*190,y+190+(j%2)*90,60+j*190+260,y+190+(j%2)*90+260),fill=tuple(min(255,c+14) for c in cols[(k+j)%4]))
+        for j,xx in enumerate((48,168,288)): d.ellipse((xx,y+660,xx+64,y+724),fill=(226,230,238))
+        d.rounded_rectangle((820,y+674,820+210,y+710),radius=18,fill=(238,240,245))
+        y+=800
+    return f
+feed=make_feed()
+panel=Image.open(R+'overlay_panel.png').convert('RGBA')
+pill=Image.open(R+'overlay_pill.png').convert('RGBA')
+def drop(c,im,x,y,blur=22,alpha=110,dy=14):
+    sh=Image.new('RGBA',c.size,(0,0,0,0))
+    l=Image.new('RGBA',im.size,(0,0,0,255)); l.putalpha(im.getchannel('A').point(lambda v:int(v*alpha/255)))
+    sh.alpha_composite(l,(x,y+dy)); c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+fc=feed.convert('RGBA')
+px=(1080-pill.width)//2
+drop(fc,pill,px,132); fc.alpha_composite(pill,(px,132))
+drop(fc,panel,121,300,blur=30,alpha=140,dy=22); fc.alpha_composite(panel,(121,300))
+fc.convert('RGB').save(R+'overlay_feed.png')
+slide(4,'#EF5D7A','#B02348','Your score follows\nyou everywhere','A floating bubble shows your Brain Score and time left, on top of the apps you scroll.','overlay_feed.png',fix=100,seed=0)
+slide(5,'#3F8CFF','#1D4ED8','Meet your\nBrain Score','A simple 0–100 guide to how scrolling affects your focus.','brain.png',seed=1,dim=True)
+slide(6,'#12B5B0','#0A6C80','See where your\ntime goes','Daily, weekly, monthly and yearly screen time at a glance.','insights_a.png',fix=0,seed=0)
+slide(7,'#F5A524','#C9620A','Build streaks\nthat last','Streak shields forgive a slip, so one bad day never erases your progress.','timeline.png',seed=0)
 
 # slide 8: Pro (designed, no phone)
 img=grad((W,H),hexc('#0E1416'),hexc('#16302B'),70).convert('RGBA')
@@ -209,7 +248,7 @@ fg.alpha_composite(icc,(64,70))
 d=ImageDraw.Draw(fg)
 d.text((64,246),'MindShift',font=font(BOLD,76),fill=(255,255,255,255))
 d.text((66,338),'Scroll less. Do more.',font=font(SEMI,38),fill=(255,255,255,240))
-d.text((66,392),'Resolutions · Streaks · Screen-time insights',font=font(REG,25),fill=(255,255,255,205))
+d.text((66,392),'Habits · Floating score · Insights',font=font(REG,25),fill=(255,255,255,205))
 def small(shot,w,fix=0):
     p=phone(R+shot,w,fix,bezel=9,radius=44); return p
 p1=small('mgr_a.png',250).rotate(7,expand=True,resample=Image.BICUBIC)
@@ -221,5 +260,7 @@ def put(c,ph,x,y):
     c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14))); c.alpha_composite(ph,(x,y))
 put(fg,p1,560,70)
 put(fg,p2,700,40)
+_pl=Image.open(R+'overlay_pill.png').convert('RGBA'); _pl=_pl.resize((200,int(200*_pl.height/_pl.width)),Image.LANCZOS).rotate(-5,expand=True,resample=Image.BICUBIC)
+put(fg,_pl,742,92)
 fg.convert('RGB').save(O+'feature_graphic_1024x500.png',optimize=True)
 print('done')
