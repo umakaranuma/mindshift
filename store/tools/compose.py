@@ -252,7 +252,8 @@ d.text((66,392),'Habits · Floating score · Insights',font=font(REG,25),fill=(2
 def small(shot,w,fix=0):
     p=phone(R+shot,w,fix,bezel=9,radius=44); return p
 p1=small('mgr_a.png',250).rotate(7,expand=True,resample=Image.BICUBIC)
-p2=small('today.png',270).rotate(-5,expand=True,resample=Image.BICUBIC)
+p2raw=small('today.png',270)
+p2=p2raw.rotate(-5,expand=True,resample=Image.BICUBIC)
 def put(c,ph,x,y):
     sh=Image.new('RGBA',c.size,(0,0,0,0))
     a=ph.getchannel('A').point(lambda v:int(v*.5))
@@ -261,6 +262,13 @@ def put(c,ph,x,y):
 put(fg,p1,560,70)
 put(fg,p2,700,40)
 _pl=Image.open(R+'overlay_pill.png').convert('RGBA'); _pl=_pl.resize((200,int(200*_pl.height/_pl.width)),Image.LANCZOS).rotate(-5,expand=True,resample=Image.BICUBIC)
-put(fg,_pl,742,92)
+import math
+_t=math.radians(5)
+_cx=700+p2.width/2; _cy=40+p2.height/2          # centre of the tilted phone
+_hh=p2raw.height/2
+_top=(_cx+_hh*math.sin(_t), _cy-_hh*math.cos(_t))  # top-centre of the phone
+_d=44                                             # how far down the screen
+_pc=(_top[0]-_d*math.sin(_t), _top[1]+_d*math.cos(_t))
+put(fg,_pl,int(_pc[0]-_pl.width/2),int(_pc[1]-_pl.height/2))
 fg.convert('RGB').save(O+'feature_graphic_1024x500.png',optimize=True)
 print('done')
