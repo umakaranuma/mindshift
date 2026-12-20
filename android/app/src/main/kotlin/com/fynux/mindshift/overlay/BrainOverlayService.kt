@@ -1,4 +1,4 @@
-package com.example.mindshift.overlay
+package com.fynux.mindshift.overlay
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -24,8 +24,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import com.example.mindshift.MainActivity
-import com.example.mindshift.R
+import com.fynux.mindshift.MainActivity
+import com.fynux.mindshift.R
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
@@ -44,7 +44,7 @@ class BrainOverlayService : Service() {
 
     companion object {
         const val CHANNEL_ID = "mindshift_overlay_channel"
-        const val ACTION_STOPPED = "com.example.mindshift.OVERLAY_STOPPED"
+        const val ACTION_STOPPED = "com.fynux.mindshift.OVERLAY_STOPPED"
 
         @Volatile
         var instance: BrainOverlayService? = null

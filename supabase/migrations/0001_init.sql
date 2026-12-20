@@ -93,7 +93,7 @@ create or replace function public.is_pro(uid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
     select entitlement = 'pro'
-       and status in ('trialing','active','grace')
+       and status in ('trialing','active','grace','cancelled')
        and (current_period_end is null or current_period_end > now())
     from public.subscriptions where user_id = uid
   ), false);

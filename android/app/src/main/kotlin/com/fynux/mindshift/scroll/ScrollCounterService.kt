@@ -1,4 +1,4 @@
-package com.example.mindshift.scroll
+package com.fynux.mindshift.scroll
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context

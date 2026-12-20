@@ -1,4 +1,4 @@
-package com.example.mindshift.usage
+package com.fynux.mindshift.usage
 
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
@@ -47,7 +47,7 @@ class UsageBridge(private val ctx: Context) {
 
     /** True when the user has switched the MindShift scroll counter on in Accessibility settings. */
     fun isAccessibilityEnabled(): Boolean {
-        val me = ComponentName(ctx, com.example.mindshift.scroll.ScrollCounterService::class.java)
+        val me = ComponentName(ctx, com.fynux.mindshift.scroll.ScrollCounterService::class.java)
         val enabled = Settings.Secure.getString(
             ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: return false

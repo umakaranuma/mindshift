@@ -47,3 +47,9 @@ app.*.map.json
 # Backend credentials (never commit). Copy env/supabase.example.json -> env/supabase.json
 /env/*.json
 !/env/*.example.json
+
+# Release keys and service-account files (never commit)
+*.jks
+*.keystore
+/android/key.properties
+/keys/

@@ -1,4 +1,4 @@
-package com.example.mindshift
+package com.fynux.mindshift
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,9 +10,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.core.content.ContextCompat
-import com.example.mindshift.overlay.BrainOverlayService
-import com.example.mindshift.scroll.ScrollCounterService
-import com.example.mindshift.usage.UsageBridge
+import com.fynux.mindshift.overlay.BrainOverlayService
+import com.fynux.mindshift.scroll.ScrollCounterService
+import com.fynux.mindshift.usage.UsageBridge
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel

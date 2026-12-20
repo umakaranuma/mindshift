@@ -13,6 +13,7 @@ import '../data/db.dart';
 import '../data/models.dart';
 import '../data/sample_data.dart';
 import '../data/templates.dart';
+import '../dev/store_demo.dart';
 import '../services/native_bridge.dart';
 import 'app_meta.dart';
 
@@ -47,6 +48,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   // ------------------------------------------------------------- startup
   Future<void> init() async {
+    if (kStoreDemo) await seedStoreDemo(this);
     if (prefs.getString('install_date') == null) {
       await prefs.setString('install_date', dateKey(DateTime.now()));
     }
